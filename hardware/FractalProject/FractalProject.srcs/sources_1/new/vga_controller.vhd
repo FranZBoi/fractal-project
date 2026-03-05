@@ -25,12 +25,13 @@ use IEEE.NUMERIC_STD.ALL;
 
 entity vga_controller is
     port(
-        clk: in std_logic;
+        clk_axi: in std_logic;
+        clk_vga: in std_logic;
         rst: in std_logic;
         wr_x: in std_logic_vector(8 downto 0);
         wr_y: in std_logic_vector(8 downto 0);
-        wr_data: in std_logic_vector(11 downto 0);
-        wr_done: in std_logic;
+        wr_data: in std_logic_vector(11 downto 0); -- couleur
+        wr_done: in std_logic; -- une fois les 3 remplis
         H_sync: out std_logic;
         V_sync: out std_logic;
         pixels: out std_logic_vector(11 downto 0)
@@ -53,7 +54,8 @@ architecture Behavioral of vga_controller is
             V_Back_porch: integer :=23 -- nombre de lignes porch
         );
         port( 
-            clk: in std_logic; -- clk d'entree
+            clk_axi: in std_logic; -- clk d'entree AXI
+            clk_vga: in std_logic; -- clk de sortie VGA
             rst: in std_logic; -- reset
             Hcount: out std_logic_vector(12 downto 0); -- Cordonnee du pixel horizontale Ã  afficher
             Vcount: out std_logic_vector(12 downto 0); -- Cordonnee du pixel horizontale Ã  afficher
@@ -79,32 +81,40 @@ architecture Behavioral of vga_controller is
     signal mem_read_addr: integer;
     signal mem_write_addr: integer;
     signal mem_data_out: std_logic_vector(11 downto 0);
+    
+    signal read_addr_vec  : std_logic_vector(17 downto 0);
+    signal write_addr_vec : std_logic_vector(17 downto 0);
+
 begin
     VGA_inst: VGA_ctrl
         -- generic map(10, '0', '0', 10, 1, 1, 1, 10, 1, 1, 1)
         generic map(31500000, '0', '0', 640, 16, 64, 120, 480, 1, 3, 16)
-        port map(clk, rst, Hcount, Vcount, H_sync, V_sync, blank, frame);
+        port map(clk_axi, clk_vga, rst, Hcount, Vcount, H_sync, V_sync, blank, frame);
 
-    process(clk)
+    process(clk_vga)
     begin
-        if rising_edge(clk) then
+        if rising_edge(clk_vga) then
+            mem_data_out <= grid(mem_read_addr);
             -- Si on est sur la grille
-            if blank = '0' and unsigned(Hcount) < 512 and unsigned(Vcount) < 512 then
+            if blank = '0' and unsigned(Hcount) < 480 and unsigned(Vcount) < 480 then
                 -- Afficher la mémoire
                 pixels <= mem_data_out;
             else
-                pixels <= (others =>'0');
+                pixels <= (others => '0');
             end if;
         end if;
     end process;
     
-    mem_read_addr <= to_integer(unsigned(Vcount(8 downto 0)) & unsigned(Hcount(8 downto 0)));
-    mem_write_addr <= to_integer(unsigned(wr_y) & unsigned(wr_x));
-
-    process(clk, wr_done)
+--    mem_read_addr <= to_integer(unsigned(Vcount(8 downto 0)) & unsigned(Hcount(8 downto 0)));
+--    mem_write_addr <= to_integer(unsigned(wr_y) & unsigned(wr_x));
+    read_addr_vec  <= Vcount(8 downto 0) & Hcount(8 downto 0);
+    write_addr_vec <= wr_y & wr_x;
+    mem_read_addr  <= to_integer(unsigned(read_addr_vec));
+    mem_write_addr <= to_integer(unsigned(write_addr_vec));
+    
+    process(clk_axi, wr_done)
     begin
-        if rising_edge(clk) then
-            mem_data_out <= grid(mem_read_addr);
+        if rising_edge(clk_axi) then
             if wr_done = '1' then
                 grid(mem_write_addr) <= wr_data;
             end if;

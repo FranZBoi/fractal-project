@@ -8,7 +8,8 @@
 ----------------------------------------------------------------------------------
 --
 -- Company: HEPIA // HES-SO
--- Author: Tom Andrivet <tom.andrivet@hes-so.ch>
+-- Authors: Tom Andrivet <tom.andrivet@hes-so.ch>
+--          Francesco Corvaglia <francesc.corvagli@hes-so.ch>
 --
 -- Module Name: vga_regs - arch
 -- Target Device: digilentinc.com:nexys_video:part0:1.2 xc7a200tsbg484-1
@@ -26,7 +27,7 @@ use IEEE.NUMERIC_STD.ALL;
 entity vga_regs is
   generic (
         C_DATA_WIDTH : integer := 32;
-        C_ADDR_WIDTH : integer := 10
+        C_ADDR_WIDTH : integer := 4
     );
     port (
         clk_i: in std_logic;
@@ -40,86 +41,52 @@ entity vga_regs is
         rd_addr_i: in std_logic_vector((C_ADDR_WIDTH - 1) downto 0);
         rd_data_o: out std_logic_vector((C_DATA_WIDTH - 1) downto 0);
         
-        tx_valid_o: out std_logic;
-        tx_data_o: out std_logic_vector(7 downto 0);
-        tx_busy_i: in std_logic;
-        
-        rx_valid_i: in std_logic;
-        rx_data_i: in std_logic_vector(7 downto 0)
+        wr_x: out std_logic_vector(8 downto 0);
+        wr_y: out std_logic_vector(8 downto 0);
+        wr_data: out std_logic_vector(11 downto 0);
+        wr_cmd: out std_logic
     );
 end vga_regs;
 
 architecture Behavioral of vga_regs is
 
-    constant command_reg_const: integer := 0;
+    constant REG_X_ADDR    : integer := 0;  -- 0x0
+    constant REG_Y_ADDR    : integer := 4;  -- 0x4
+    constant REG_DATA_ADDR : integer := 8;  -- 0x8
+    constant REG_DONE_ADDR : integer := 12; -- 0xC
     
-    constant command_send_data_const: integer := 1;
-    
-    -- 8 bits data to UART
-    constant data_tx_reg_const: integer := 4;
-    
-    -- 8 bits data from UART
-    constant data_rx_reg_const: integer := 8;
-    
-    -- bit 0: tx busy
-    -- bit 1: new data in data_rx
-    constant status_reg_const: integer := 12;
+    constant SEND_CMD : integer := 1;
 
-    signal data_tx_reg_value: std_logic_vector((C_DATA_WIDTH - 1) downto 0);
-    signal data_rx_reg_value: std_logic_vector((C_DATA_WIDTH - 1) downto 0);
-    signal status_reg_value: std_logic_vector((C_DATA_WIDTH - 1) downto 0);
+    signal reg_x : std_logic_vector(8 downto 0)  := (others => '0');
+    signal reg_y : std_logic_vector(8 downto 0)  := (others => '0');
+    signal reg_data : std_logic_vector(11 downto 0) := (others => '0');
+    signal reg_send_cmd : std_logic := '0';
     
-    signal tx_valid: std_logic;
-    signal rd_data: std_logic_vector((C_DATA_WIDTH - 1) downto 0);
 begin
     
-    data_tx_reg: process(resetn, clk_i)
+    write_regs: process(resetn, clk_i)
     begin
         if resetn = '0' then
-            data_tx_reg_value <= (others => '0');
+            reg_x <= (others => '0');
+            reg_y <= (others => '0');
+            reg_data <= (others => '0');
         elsif rising_edge(clk_i) then
-            if wr_valid_i = '1' and to_integer(unsigned(wr_addr_i)) = data_tx_reg_const then
-                data_tx_reg_value <= wr_data_i;
-            end if;
-        end if;
-    end process;
-    
-    data_rx_reg: process(resetn, clk_i)
-    begin
-        if resetn = '0' then
-            data_rx_reg_value <= (others => '0');
-        elsif rising_edge(clk_i) then
-            if rx_valid_i = '1' then
-                data_rx_reg_value(7 downto 0) <= rx_data_i;
-            end if;
-        end if;
-    end process;
-    
-    status_reg: process(resetn, clk_i)
-    begin
-        if resetn = '0' then
-            status_reg_value <= (others => '0');
-        elsif rising_edge(clk_i) then
-            if rx_valid_i = '1' then
-                status_reg_value(1) <= '1';
-            elsif rd_valid_i = '1' and to_integer(unsigned(rd_addr_i)) = data_rx_reg_const then
-                status_reg_value(1) <= '0';
-            end if;
-            status_reg_value(0) <= tx_busy_i;
-        end if;
-    end process;
-    
-    command_reg: process(clk_i)
-    begin
-        if rising_edge(clk_i) then
-            
-            tx_valid <= '0';
-            
-            if to_integer(unsigned(wr_addr_i)) = command_reg_const and wr_valid_i = '1' then
-            
-                case to_integer(unsigned(wr_data_i)) is
-                    when command_send_data_const =>
-                        tx_valid <= '1';
+            reg_send_cmd <= '0';
+            if wr_valid_i = '1' then
+                case to_integer(unsigned(wr_addr_i)) is
+                    when REG_X_ADDR =>
+                        reg_x <= wr_data_i(8 downto 0);
+                    when REG_Y_ADDR =>
+                        reg_y <= wr_data_i(8 downto 0);
+                    when REG_DATA_ADDR =>
+                        reg_data <= wr_data_i(11 downto 0);
+                    when REG_DONE_ADDR =>
+                        case to_integer(unsigned(wr_data_i)) is
+                                when SEND_CMD =>
+                                    reg_send_cmd <= '1';
+                                when others =>
+                                    null;
+                            end case;
                     when others =>
                         null;
                 end case;
@@ -127,27 +94,27 @@ begin
         end if;
     end process;
     
-    read_data: process(clk_i)
+    read_regs: process(clk_i)
     begin
-        if resetn = '0' then
-            rd_data <= (others => '0');
-        elsif rising_edge(clk_i) then
-            
+        if rising_edge(clk_i) then
             if rd_valid_i = '1' then
                 case to_integer(unsigned(rd_addr_i)) is
-                    when data_rx_reg_const =>
-                        rd_data <= data_rx_reg_value;
-                    when status_reg_const =>
-                        rd_data <= status_reg_value;
+                    when REG_X_ADDR =>
+                        rd_data_o <= std_logic_vector(resize(unsigned(reg_x), C_DATA_WIDTH));
+                    when REG_Y_ADDR =>
+                        rd_data_o <= std_logic_vector(resize(unsigned(reg_y), C_DATA_WIDTH));
+                    when REG_DATA_ADDR =>
+                        rd_data_o <= std_logic_vector(resize(unsigned(reg_data), C_DATA_WIDTH));
                     when others =>
-                        rd_data <= (others => '0');
+                        rd_data_o <= (others => '0');
                 end case;
             end if;
         end if;
     end process;
     
-    tx_valid_o <= tx_valid;
-    rd_data_o <= rd_data;
-    tx_data_o <= data_tx_reg_value(7 downto 0);
+    wr_x <= reg_x;
+    wr_y <= reg_y;
+    wr_data <= reg_data;
+    wr_cmd <= reg_send_cmd;
 
 end Behavioral;
