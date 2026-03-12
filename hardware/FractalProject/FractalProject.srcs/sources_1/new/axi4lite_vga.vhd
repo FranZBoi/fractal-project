@@ -8,7 +8,8 @@
 ----------------------------------------------------------------------------------
 --
 -- Company: HEPIA // HES-SO
--- Author: Tom Andrivet <tom.andrivet@hes-so.ch>
+-- Authors: Tom Andrivet <tom.andrivet@hes-so.ch>
+--          Francesco Corvaglia <francesc.corvagli@hes-so.ch>
 --
 -- Module Name: axi4lite_vga - arch
 -- Target Device: digilentinc.com:nexys_video:part0:1.2 xc7a200tsbg484-1
@@ -52,14 +53,11 @@ entity axi4lite_vga is
     s_axi_rresp     : out std_logic_vector(1 downto 0);
     s_axi_rvalid    : out std_logic;
     s_axi_rready    : in  std_logic;
-    -- UART interface
-    -- - TX
-    uart_tx_valid_o : out std_logic;
-    uart_tx_data_o  : out std_logic_vector(7 downto 0);
-    uart_tx_busy_i  : in  std_logic;
-    -- - RX
-    uart_rx_valid_i : in  std_logic;
-    uart_rx_data_i  : in  std_logic_vector(7 downto 0)
+    -- VGA interface
+    vga_wr_x        : out std_logic_vector(8 downto 0);
+    vga_wr_y        : out std_logic_vector(8 downto 0);
+    vga_wr_data     : out std_logic_vector(11 downto 0);
+    vga_wr_cmd      : out std_logic
     );
 end axi4lite_vga;
 
@@ -101,50 +99,38 @@ architecture arch of axi4lite_vga is
       rd_addr_o     : out std_logic_vector((C_ADDR_WIDTH - 1) downto 0);
       rd_data_i     : in  std_logic_vector((C_DATA_WIDTH - 1) downto 0));
   end component axi4lite_if;
-
-  signal wr_valid_o    : std_logic;
-  signal wr_addr_o     : std_logic_vector((C_ADDR_WIDTH - 1) downto 0);
-  signal wr_data_o     : std_logic_vector((C_DATA_WIDTH - 1) downto 0);
-  signal rd_valid_o    : std_logic;
-  signal rd_addr_o     : std_logic_vector((C_ADDR_WIDTH - 1) downto 0);
-  signal rd_data_i     : std_logic_vector((C_DATA_WIDTH - 1) downto 0);
-
-  ---------------------------------------------------------------------------------
-  -- VGA registers
-  ---------------------------------------------------------------------------------
-  component vga_regs is
-    generic (
-      C_DATA_WIDTH : integer;
-      C_ADDR_WIDTH : integer
-      );
-    port (
-      clk_i      : in  std_logic;
-      resetn     : in  std_logic;
-      wr_valid_i : in  std_logic;
-      wr_addr_i  : in  std_logic_vector((C_ADDR_WIDTH - 1) downto 0);
-      wr_data_i  : in  std_logic_vector((C_DATA_WIDTH - 1) downto 0);
-      rd_valid_i : in  std_logic;
-      rd_addr_i  : in  std_logic_vector((C_ADDR_WIDTH - 1) downto 0);
-      rd_data_o  : out std_logic_vector((C_DATA_WIDTH - 1) downto 0);
-      tx_valid_o : out std_logic;
-      tx_data_o  : out std_logic_vector(7 downto 0);
-      tx_busy_i  : in  std_logic;
-      rx_valid_i : in  std_logic;
-      rx_data_i  : in  std_logic_vector(7 downto 0)
-      );
-  end component vga_regs;
-
-  signal wr_valid_i : std_logic;
-  signal wr_addr_i  : std_logic_vector((C_ADDR_WIDTH - 1) downto 0);
-  signal wr_data_i  : std_logic_vector((C_DATA_WIDTH - 1) downto 0);
-  signal rd_valid_i : std_logic;
-  signal rd_addr_i  : std_logic_vector((C_ADDR_WIDTH - 1) downto 0);
-  signal rd_data_o  : std_logic_vector((C_DATA_WIDTH - 1) downto 0);
-  signal tx_valid_o : std_logic;
-  signal tx_data_o  : std_logic_vector(7 downto 0);
-  signal tx_busy_i  : std_logic;
-  signal rx_valid_i : std_logic;
-  signal rx_data_i  : std_logic_vector(7 downto 0);
+  
+    ---------------------------------------------------------------------------------
+    -- VGA registers
+    ---------------------------------------------------------------------------------
+    component vga_regs is
+        generic (
+            C_DATA_WIDTH : integer;
+            C_ADDR_WIDTH : integer
+        );
+        port (
+            clk_i       : in  std_logic;
+            resetn      : in  std_logic;
+            wr_valid_i  : in  std_logic;
+            wr_addr_i   : in  std_logic_vector((C_ADDR_WIDTH - 1) downto 0);
+            wr_data_i   : in  std_logic_vector((C_DATA_WIDTH - 1) downto 0);
+            rd_valid_i  : in  std_logic;
+            rd_addr_i   : in  std_logic_vector((C_ADDR_WIDTH - 1) downto 0);
+            rd_data_o   : out std_logic_vector((C_DATA_WIDTH - 1) downto 0);
+            wr_x        : out std_logic_vector(8 downto 0);
+            wr_y        : out std_logic_vector(8 downto 0);
+            wr_data     : out std_logic_vector(11 downto 0);
+            wr_cmd      : out std_logic
+        );
+    end component vga_regs;
+    
+    -- Signaux internes AXI -> regs
+    signal wr_valid : std_logic;
+    signal wr_addr  : std_logic_vector((C_ADDR_WIDTH - 1) downto 0);
+    signal wr_data  : std_logic_vector((C_DATA_WIDTH - 1) downto 0);
+    signal rd_valid : std_logic;
+    signal rd_addr  : std_logic_vector((C_ADDR_WIDTH - 1) downto 0);
+    signal rd_data  : std_logic_vector((C_DATA_WIDTH - 1) downto 0);
 
 begin
 
@@ -176,52 +162,32 @@ begin
       s_axi_rresp   => s_axi_rresp,
       s_axi_rvalid  => s_axi_rvalid,
       s_axi_rready  => s_axi_rready,
-      wr_valid_o    => wr_valid_o,
-      wr_addr_o     => wr_addr_o,
-      wr_data_o     => wr_data_o,
-      rd_valid_o    => rd_valid_o,
-      rd_addr_o     => rd_addr_o,
-      rd_data_i     => rd_data_i
+      wr_valid_o    => wr_valid,
+      wr_addr_o     => wr_addr,
+      wr_data_o     => wr_data,
+      rd_valid_o    => rd_valid,
+      rd_addr_o     => rd_addr,
+      rd_data_i     => rd_data
       );
 
-    rd_data_i <= rd_data_o;
-
-  ---------------------------------------------------------------------------------
-  -- UART registers
-  ---------------------------------------------------------------------------------
-  vga_regs_i : vga_regs
-    generic map (
-      C_DATA_WIDTH => C_DATA_WIDTH,
-      C_ADDR_WIDTH => C_ADDR_WIDTH
-      )
-    port map (
-      clk_i      => s_axi_aclk,
-      resetn     => s_axi_aresetn,
-      wr_valid_i => wr_valid_i,
-      wr_addr_i  => wr_addr_i,
-      wr_data_i  => wr_data_i,
-      rd_valid_i => rd_valid_i,
-      rd_addr_i  => rd_addr_i,
-      rd_data_o  => rd_data_o,
-      tx_valid_o => tx_valid_o,
-      tx_data_o  => tx_data_o,
-      tx_busy_i  => tx_busy_i,
-      rx_valid_i => rx_valid_i,
-      rx_data_i  => rx_data_i
-      );
-
-  wr_valid_i <= wr_valid_o;
-  wr_addr_i <= wr_addr_o;
-  wr_data_i <= wr_data_o;
-  rd_valid_i <= rd_valid_o;
-  rd_addr_i <= rd_addr_o;
-
-  -- Inputs
-  tx_busy_i <= uart_tx_busy_i;
-  rx_valid_i <= uart_rx_valid_i;
-  rx_data_i <= uart_rx_data_i;
-  -- Outputs
-  uart_tx_valid_o <= tx_valid_o;
-  uart_tx_data_o <= tx_data_o;
+    vga_regs_i : vga_regs
+        generic map (
+            C_DATA_WIDTH => C_DATA_WIDTH,
+            C_ADDR_WIDTH => C_ADDR_WIDTH
+        )
+        port map (
+            clk_i      => s_axi_aclk,
+            resetn     => s_axi_aresetn,
+            wr_valid_i => wr_valid,
+            wr_addr_i  => wr_addr,
+            wr_data_i  => wr_data,
+            rd_valid_i => rd_valid,
+            rd_addr_i  => rd_addr,
+            rd_data_o  => rd_data,
+            wr_x       => vga_wr_x,
+            wr_y       => vga_wr_y,
+            wr_data    => vga_wr_data,
+            wr_cmd     => vga_wr_cmd
+        );
 
 end arch;

@@ -314,6 +314,24 @@
                 "SV": "xilinx.com:ip:mdm_riscv:1.0",
                 "TM": "both",
                 "TU": "register"
+            },
+            "V9": {
+                "VT": "AC",
+                "BA": "0x80000000",
+                "HA": "0xFFFFFFFF",
+                "BP": "C_BASEADDR",
+                "HP": "C_HIGHADDR",
+                "MA": "Data",
+                "MX": "/microblaze_riscv_0",
+                "MI": "M_AXI_DP",
+                "MS": "SEG_axi4lite_vga_0_reg0",
+                "MV": "xilinx.com:ip:microblaze_riscv:1.0",
+                "SX": "/axi4lite_vga_0",
+                "SI": "s_axi",
+                "SS": "reg0",
+                "SV": "xilinx.com:module_ref:axi4lite_vga:1.0",
+                "TM": "both",
+                "TU": "register"
             }
         },
         "edges": [

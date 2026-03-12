@@ -2,8 +2,8 @@
 --Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
 ----------------------------------------------------------------------------------
 --Tool Version: Vivado v.2024.2 (win64) Build 5239630 Fri Nov 08 22:35:27 MST 2024
---Date        : Thu Mar  5 15:38:12 2026
---Host        : HEPIA-WS-1643 running 64-bit major release  (build 9200)
+--Date        : Thu Mar  5 16:32:01 2026
+--Host        : HEPIA-WS-1727 running 64-bit major release  (build 9200)
 --Command     : generate_target mb_design.bd
 --Design      : mb_design
 --Purpose     : IP block netlist
@@ -1271,14 +1271,15 @@ library UNISIM;
 use UNISIM.VCOMPONENTS.ALL;
 entity mb_design is
   port (
-    UART_0_rxd : in STD_LOGIC;
-    UART_0_txd : out STD_LOGIC;
+    H_sync_0 : out STD_LOGIC;
+    V_sync_0 : out STD_LOGIC;
     clk_i : in STD_LOGIC;
     leds_o_tri_o : out STD_LOGIC_VECTOR ( 7 downto 0 );
+    pixels_0 : out STD_LOGIC_VECTOR ( 11 downto 0 );
     reset_i : in STD_LOGIC
   );
   attribute CORE_GENERATION_INFO : string;
-  attribute CORE_GENERATION_INFO of mb_design : entity is "mb_design,IP_Integrator,{x_ipVendor=xilinx.com,x_ipLibrary=BlockDiagram,x_ipName=mb_design,x_ipVersion=1.00.a,x_ipLanguage=VHDL,numBlks=22,numReposBlks=15,numNonXlnxBlks=0,numHierBlks=7,maxHierDepth=0,numSysgenBlks=0,numHlsBlks=0,numHdlrefBlks=0,numPkgbdBlks=0,bdsource=USER,synth_mode=Hierarchical}";
+  attribute CORE_GENERATION_INFO of mb_design : entity is "mb_design,IP_Integrator,{x_ipVendor=xilinx.com,x_ipLibrary=BlockDiagram,x_ipName=mb_design,x_ipVersion=1.00.a,x_ipLanguage=VHDL,numBlks=23,numReposBlks=16,numNonXlnxBlks=0,numHierBlks=7,maxHierDepth=0,numSysgenBlks=0,numHlsBlks=0,numHdlrefBlks=2,numPkgbdBlks=0,bdsource=USER,synth_mode=Hierarchical}";
   attribute HW_HANDOFF : string;
   attribute HW_HANDOFF of mb_design : entity is "mb_design.hwdef";
 end mb_design;
@@ -1345,7 +1346,8 @@ architecture STRUCTURE of mb_design is
     reset : in STD_LOGIC;
     clk_in1 : in STD_LOGIC;
     clk_100mhz : out STD_LOGIC;
-    locked : out STD_LOGIC
+    locked : out STD_LOGIC;
+    clk_vga : out STD_LOGIC
   );
   end component mb_design_clk_wiz_0_0;
   component mb_design_proc_sys_reset_0_0 is
@@ -1597,23 +1599,21 @@ architecture STRUCTURE of mb_design is
     s_axi_rresp : out STD_LOGIC_VECTOR ( 1 downto 0 );
     s_axi_rvalid : out STD_LOGIC;
     s_axi_rready : in STD_LOGIC;
-    intr : in STD_LOGIC_VECTOR ( 1 downto 0 );
+    intr : in STD_LOGIC_VECTOR ( 0 to 0 );
     irq : out STD_LOGIC
   );
   end component mb_design_axi_intc_0_0;
   component mb_design_xlconcat_0_0 is
   port (
     In0 : in STD_LOGIC_VECTOR ( 0 to 0 );
-    In1 : in STD_LOGIC_VECTOR ( 0 to 0 );
-    dout : out STD_LOGIC_VECTOR ( 1 downto 0 )
+    dout : out STD_LOGIC_VECTOR ( 0 to 0 )
   );
   end component mb_design_xlconcat_0_0;
-  component mb_design_axi_uartlite_0_0 is
+  component mb_design_axi4lite_vga_0_2 is
   port (
     s_axi_aclk : in STD_LOGIC;
     s_axi_aresetn : in STD_LOGIC;
-    interrupt : out STD_LOGIC;
-    s_axi_awaddr : in STD_LOGIC_VECTOR ( 3 downto 0 );
+    s_axi_awaddr : in STD_LOGIC_VECTOR ( 31 downto 0 );
     s_axi_awvalid : in STD_LOGIC;
     s_axi_awready : out STD_LOGIC;
     s_axi_wdata : in STD_LOGIC_VECTOR ( 31 downto 0 );
@@ -1623,17 +1623,33 @@ architecture STRUCTURE of mb_design is
     s_axi_bresp : out STD_LOGIC_VECTOR ( 1 downto 0 );
     s_axi_bvalid : out STD_LOGIC;
     s_axi_bready : in STD_LOGIC;
-    s_axi_araddr : in STD_LOGIC_VECTOR ( 3 downto 0 );
+    s_axi_araddr : in STD_LOGIC_VECTOR ( 31 downto 0 );
     s_axi_arvalid : in STD_LOGIC;
     s_axi_arready : out STD_LOGIC;
     s_axi_rdata : out STD_LOGIC_VECTOR ( 31 downto 0 );
     s_axi_rresp : out STD_LOGIC_VECTOR ( 1 downto 0 );
     s_axi_rvalid : out STD_LOGIC;
     s_axi_rready : in STD_LOGIC;
-    rx : in STD_LOGIC;
-    tx : out STD_LOGIC
+    vga_wr_x : out STD_LOGIC_VECTOR ( 8 downto 0 );
+    vga_wr_y : out STD_LOGIC_VECTOR ( 8 downto 0 );
+    vga_wr_data : out STD_LOGIC_VECTOR ( 11 downto 0 );
+    vga_wr_cmd : out STD_LOGIC
   );
-  end component mb_design_axi_uartlite_0_0;
+  end component mb_design_axi4lite_vga_0_2;
+  component mb_design_vga_controller_0_0 is
+  port (
+    clk_axi : in STD_LOGIC;
+    clk_vga : in STD_LOGIC;
+    rst : in STD_LOGIC;
+    wr_x : in STD_LOGIC_VECTOR ( 8 downto 0 );
+    wr_y : in STD_LOGIC_VECTOR ( 8 downto 0 );
+    wr_data : in STD_LOGIC_VECTOR ( 11 downto 0 );
+    wr_done : in STD_LOGIC;
+    H_sync : out STD_LOGIC;
+    V_sync : out STD_LOGIC;
+    pixels : out STD_LOGIC_VECTOR ( 11 downto 0 )
+  );
+  end component mb_design_vga_controller_0_0;
   signal Conn1_ABUS : STD_LOGIC_VECTOR ( 0 to 31 );
   signal Conn1_ADDRSTROBE : STD_LOGIC;
   signal Conn1_BE : STD_LOGIC_VECTOR ( 0 to 3 );
@@ -1656,6 +1672,10 @@ architecture STRUCTURE of mb_design is
   signal Conn_WAIT : STD_LOGIC;
   signal Conn_WRITEDBUS : STD_LOGIC_VECTOR ( 0 to 31 );
   signal Conn_WRITESTROBE : STD_LOGIC;
+  signal axi4lite_vga_0_vga_wr_cmd : STD_LOGIC;
+  signal axi4lite_vga_0_vga_wr_data : STD_LOGIC_VECTOR ( 11 downto 0 );
+  signal axi4lite_vga_0_vga_wr_x : STD_LOGIC_VECTOR ( 8 downto 0 );
+  signal axi4lite_vga_0_vga_wr_y : STD_LOGIC_VECTOR ( 8 downto 0 );
   signal axi_intc_0_interrupt_INTERRUPT : STD_LOGIC;
   signal axi_interconnect_0_M00_AXI_ARADDR : STD_LOGIC_VECTOR ( 31 downto 0 );
   signal axi_interconnect_0_M00_AXI_ARREADY : STD_LOGIC;
@@ -1743,8 +1763,8 @@ architecture STRUCTURE of mb_design is
   signal axi_interconnect_0_M04_AXI_WSTRB : STD_LOGIC_VECTOR ( 3 downto 0 );
   signal axi_interconnect_0_M04_AXI_WVALID : STD_LOGIC;
   signal axi_timer_0_interrupt : STD_LOGIC;
-  signal axi_uartlite_0_interrupt : STD_LOGIC;
   signal clk_wiz_0_clk_100mhz : STD_LOGIC;
+  signal clk_wiz_0_clk_vga : STD_LOGIC;
   signal clk_wiz_0_locked : STD_LOGIC;
   signal dlmb_bram_if_cntlr_0_BRAM_PORT_ADDR : STD_LOGIC_VECTOR ( 0 to 31 );
   signal dlmb_bram_if_cntlr_0_BRAM_PORT_CLK : STD_LOGIC;
@@ -1812,7 +1832,7 @@ architecture STRUCTURE of mb_design is
   signal proc_sys_reset_0_interconnect_aresetn : STD_LOGIC_VECTOR ( 0 to 0 );
   signal proc_sys_reset_0_mb_reset : STD_LOGIC;
   signal proc_sys_reset_0_peripheral_aresetn : STD_LOGIC_VECTOR ( 0 to 0 );
-  signal xlconcat_0_dout : STD_LOGIC_VECTOR ( 1 downto 0 );
+  signal xlconcat_0_dout : STD_LOGIC_VECTOR ( 0 to 0 );
   signal NLW_axi_timer_0_generateout0_UNCONNECTED : STD_LOGIC;
   signal NLW_axi_timer_0_generateout1_UNCONNECTED : STD_LOGIC;
   signal NLW_axi_timer_0_pwm0_UNCONNECTED : STD_LOGIC;
@@ -1831,18 +1851,41 @@ architecture STRUCTURE of mb_design is
   attribute BMM_INFO_PROCESSOR of microblaze_riscv_0 : label is "riscv > mb_design dlmb_bram_if_cntlr_0";
   attribute KEEP_HIERARCHY of microblaze_riscv_0 : label is "yes";
   attribute X_INTERFACE_INFO : string;
-  attribute X_INTERFACE_INFO of UART_0_rxd : signal is "xilinx.com:interface:uart:1.0 UART_0 RxD";
-  attribute X_INTERFACE_MODE : string;
-  attribute X_INTERFACE_MODE of UART_0_rxd : signal is "Master";
-  attribute X_INTERFACE_INFO of UART_0_txd : signal is "xilinx.com:interface:uart:1.0 UART_0 TxD";
   attribute X_INTERFACE_INFO of clk_i : signal is "xilinx.com:signal:clock:1.0 CLK.CLK_I CLK";
   attribute X_INTERFACE_PARAMETER : string;
   attribute X_INTERFACE_PARAMETER of clk_i : signal is "XIL_INTERFACENAME CLK.CLK_I, ASSOCIATED_RESET reset_i, CLK_DOMAIN mb_design_clk_i, FREQ_HZ 100000000, FREQ_TOLERANCE_HZ 0, INSERT_VIP 0, PHASE 0.0";
   attribute X_INTERFACE_INFO of reset_i : signal is "xilinx.com:signal:reset:1.0 RST.RESET_I RST";
   attribute X_INTERFACE_PARAMETER of reset_i : signal is "XIL_INTERFACENAME RST.RESET_I, INSERT_VIP 0, POLARITY ACTIVE_HIGH";
   attribute X_INTERFACE_INFO of leds_o_tri_o : signal is "xilinx.com:interface:gpio:1.0 leds_o TRI_O";
+  attribute X_INTERFACE_MODE : string;
   attribute X_INTERFACE_MODE of leds_o_tri_o : signal is "Master";
 begin
+axi4lite_vga_0: component mb_design_axi4lite_vga_0_2
+     port map (
+      s_axi_aclk => clk_wiz_0_clk_100mhz,
+      s_axi_araddr(31 downto 0) => axi_interconnect_0_M04_AXI_ARADDR(31 downto 0),
+      s_axi_aresetn => proc_sys_reset_0_peripheral_aresetn(0),
+      s_axi_arready => axi_interconnect_0_M04_AXI_ARREADY,
+      s_axi_arvalid => axi_interconnect_0_M04_AXI_ARVALID,
+      s_axi_awaddr(31 downto 0) => axi_interconnect_0_M04_AXI_AWADDR(31 downto 0),
+      s_axi_awready => axi_interconnect_0_M04_AXI_AWREADY,
+      s_axi_awvalid => axi_interconnect_0_M04_AXI_AWVALID,
+      s_axi_bready => axi_interconnect_0_M04_AXI_BREADY,
+      s_axi_bresp(1 downto 0) => axi_interconnect_0_M04_AXI_BRESP(1 downto 0),
+      s_axi_bvalid => axi_interconnect_0_M04_AXI_BVALID,
+      s_axi_rdata(31 downto 0) => axi_interconnect_0_M04_AXI_RDATA(31 downto 0),
+      s_axi_rready => axi_interconnect_0_M04_AXI_RREADY,
+      s_axi_rresp(1 downto 0) => axi_interconnect_0_M04_AXI_RRESP(1 downto 0),
+      s_axi_rvalid => axi_interconnect_0_M04_AXI_RVALID,
+      s_axi_wdata(31 downto 0) => axi_interconnect_0_M04_AXI_WDATA(31 downto 0),
+      s_axi_wready => axi_interconnect_0_M04_AXI_WREADY,
+      s_axi_wstrb(3 downto 0) => axi_interconnect_0_M04_AXI_WSTRB(3 downto 0),
+      s_axi_wvalid => axi_interconnect_0_M04_AXI_WVALID,
+      vga_wr_cmd => axi4lite_vga_0_vga_wr_cmd,
+      vga_wr_data(11 downto 0) => axi4lite_vga_0_vga_wr_data(11 downto 0),
+      vga_wr_x(8 downto 0) => axi4lite_vga_0_vga_wr_x(8 downto 0),
+      vga_wr_y(8 downto 0) => axi4lite_vga_0_vga_wr_y(8 downto 0)
+    );
 axi_gpio_0: component mb_design_axi_gpio_0_0
      port map (
       gpio_io_o(7 downto 0) => leds_o_tri_o(7 downto 0),
@@ -1868,7 +1911,7 @@ axi_gpio_0: component mb_design_axi_gpio_0_0
     );
 axi_intc_0: component mb_design_axi_intc_0_0
      port map (
-      intr(1 downto 0) => xlconcat_0_dout(1 downto 0),
+      intr(0) => xlconcat_0_dout(0),
       irq => axi_intc_0_interrupt_INTERRUPT,
       s_axi_aclk => clk_wiz_0_clk_100mhz,
       s_axi_araddr(8 downto 0) => axi_interconnect_0_M03_AXI_ARADDR(8 downto 0),
@@ -2040,31 +2083,6 @@ axi_timer_0: component mb_design_axi_timer_0_0
       s_axi_wstrb(3 downto 0) => axi_interconnect_0_M02_AXI_WSTRB(3 downto 0),
       s_axi_wvalid => axi_interconnect_0_M02_AXI_WVALID
     );
-axi_uartlite_0: component mb_design_axi_uartlite_0_0
-     port map (
-      interrupt => axi_uartlite_0_interrupt,
-      rx => UART_0_rxd,
-      s_axi_aclk => clk_wiz_0_clk_100mhz,
-      s_axi_araddr(3 downto 0) => axi_interconnect_0_M04_AXI_ARADDR(3 downto 0),
-      s_axi_aresetn => proc_sys_reset_0_peripheral_aresetn(0),
-      s_axi_arready => axi_interconnect_0_M04_AXI_ARREADY,
-      s_axi_arvalid => axi_interconnect_0_M04_AXI_ARVALID,
-      s_axi_awaddr(3 downto 0) => axi_interconnect_0_M04_AXI_AWADDR(3 downto 0),
-      s_axi_awready => axi_interconnect_0_M04_AXI_AWREADY,
-      s_axi_awvalid => axi_interconnect_0_M04_AXI_AWVALID,
-      s_axi_bready => axi_interconnect_0_M04_AXI_BREADY,
-      s_axi_bresp(1 downto 0) => axi_interconnect_0_M04_AXI_BRESP(1 downto 0),
-      s_axi_bvalid => axi_interconnect_0_M04_AXI_BVALID,
-      s_axi_rdata(31 downto 0) => axi_interconnect_0_M04_AXI_RDATA(31 downto 0),
-      s_axi_rready => axi_interconnect_0_M04_AXI_RREADY,
-      s_axi_rresp(1 downto 0) => axi_interconnect_0_M04_AXI_RRESP(1 downto 0),
-      s_axi_rvalid => axi_interconnect_0_M04_AXI_RVALID,
-      s_axi_wdata(31 downto 0) => axi_interconnect_0_M04_AXI_WDATA(31 downto 0),
-      s_axi_wready => axi_interconnect_0_M04_AXI_WREADY,
-      s_axi_wstrb(3 downto 0) => axi_interconnect_0_M04_AXI_WSTRB(3 downto 0),
-      s_axi_wvalid => axi_interconnect_0_M04_AXI_WVALID,
-      tx => UART_0_txd
-    );
 blk_mem_gen_0: component mb_design_blk_mem_gen_0_0
      port map (
       addra(31) => ilmb_bram_if_cntlr_0_BRAM_PORT_ADDR(0),
@@ -2218,6 +2236,7 @@ clk_wiz_0: component mb_design_clk_wiz_0_0
      port map (
       clk_100mhz => clk_wiz_0_clk_100mhz,
       clk_in1 => clk_i,
+      clk_vga => clk_wiz_0_clk_vga,
       locked => clk_wiz_0_locked,
       reset => reset_i
     );
@@ -2486,10 +2505,22 @@ proc_sys_reset_0: component mb_design_proc_sys_reset_0_0
       peripheral_reset(0) => NLW_proc_sys_reset_0_peripheral_reset_UNCONNECTED(0),
       slowest_sync_clk => clk_wiz_0_clk_100mhz
     );
+vga_controller_0: component mb_design_vga_controller_0_0
+     port map (
+      H_sync => H_sync_0,
+      V_sync => V_sync_0,
+      clk_axi => '0',
+      clk_vga => '0',
+      pixels(11 downto 0) => pixels_0(11 downto 0),
+      rst => proc_sys_reset_0_peripheral_aresetn(0),
+      wr_data(11 downto 0) => axi4lite_vga_0_vga_wr_data(11 downto 0),
+      wr_done => axi4lite_vga_0_vga_wr_cmd,
+      wr_x(8 downto 0) => axi4lite_vga_0_vga_wr_x(8 downto 0),
+      wr_y(8 downto 0) => axi4lite_vga_0_vga_wr_y(8 downto 0)
+    );
 xlconcat_0: component mb_design_xlconcat_0_0
      port map (
       In0(0) => axi_timer_0_interrupt,
-      In1(0) => axi_uartlite_0_interrupt,
-      dout(1 downto 0) => xlconcat_0_dout(1 downto 0)
+      dout(0) => xlconcat_0_dout(0)
     );
 end STRUCTURE;

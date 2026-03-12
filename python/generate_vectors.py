@@ -1,7 +1,7 @@
 import numpy as np
 
 # Paramètres Q format
-Q_INT  = 3
+Q_INT  = 3 # 4 ? bit de signe
 Q_FRAC = 28   # Q3.28 → total 31 bits + 1 signe = 32 bits
 
 iter_max = 10000
