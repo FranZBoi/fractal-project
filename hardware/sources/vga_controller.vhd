@@ -54,14 +54,13 @@ architecture Behavioral of vga_controller is
             V_Back_porch: integer :=23 -- nombre de lignes porch
         );
         port( 
-            clk_axi: in std_logic; -- clk d'entree AXI
-            clk_vga: in std_logic; -- clk de sortie VGA
+            clk: in std_logic; -- entry clk
             rst: in std_logic; -- reset
-            Hcount: out std_logic_vector(12 downto 0); -- Cordonnee du pixel horizontale Ã  afficher
-            Vcount: out std_logic_vector(12 downto 0); -- Cordonnee du pixel horizontale Ã  afficher
-            H_sync: out std_logic; -- Signal de synchronization
-            V_sync: out std_logic; -- Signal de synchronization
-            blank: out std_logic; -- 0 si pixel visible, 1 si non visible (porch ou sync)
+            Hcount: out std_logic_vector(12 downto 0); -- horizontal coords to show
+            Vcount: out std_logic_vector(12 downto 0); -- vertical coords to show
+            H_sync: out std_logic; -- horizontal sync signal
+            V_sync: out std_logic; -- vertical sync signal
+            blank: out std_logic; -- 0 if the pixel is shown, 1 if not (porch or sync)
             frame: out std_logic
         );
     end component;
@@ -89,7 +88,7 @@ begin
     VGA_inst: VGA_ctrl
         -- generic map(10, '0', '0', 10, 1, 1, 1, 10, 1, 1, 1)
         generic map(31500000, '0', '0', 640, 16, 64, 120, 480, 1, 3, 16)
-        port map(clk_axi, clk_vga, rst, Hcount, Vcount, H_sync, V_sync, blank, frame);
+        port map(clk_vga, rst, Hcount, Vcount, H_sync, V_sync, blank, frame);
 
     process(clk_vga)
     begin

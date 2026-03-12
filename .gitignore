@@ -175,10 +175,10 @@ tests/vectors
 
 # =======
 hardware/FractalProject
-vivado*
 hardware/
-!hardware/**/hdl/
+!hardware/**/*.vhd
 !hardware/**/*.xci
 !hardware/**/*.bd
 
 data/vectors1million.txt
+
