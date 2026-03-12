@@ -1,14 +1,4 @@
-hardware/FractalProject
-vivado*
-hardware/**/*.bda
-hardware/**/*.xml
-hardware/**/ui/
-hardware/**/*.bxml
-
-
 ######################
-
-data/vectors1million.txt
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -182,3 +172,13 @@ tests/vectors
 *.a
 *.bin
 *.bda
+
+# =======
+hardware/FractalProject
+vivado*
+hardware/
+!hardware/**/hdl/
+!hardware/**/*.xci
+!hardware/**/*.bd
+
+data/vectors1million.txt

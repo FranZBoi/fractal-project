@@ -1,0 +1,12 @@
+axi4lite_vga_0:
+- axi4lite_vga
+- None
+axi_uartlite_0:
+- axi_uartlite
+- uartlite
+mdm_1:
+- mdm
+- uartlite
+microblaze_0_axi_intc:
+- axi_intc
+- intc
