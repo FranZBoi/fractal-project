@@ -1,7 +1,7 @@
 import numpy as np
 from PIL import Image
 
-W, H     = 480, 480
+W, H     = 512, 480
 ITER_MAX = 10000
 
 grid = np.zeros((H, W), dtype=np.int32)
