@@ -40,21 +40,25 @@ end Counter;
 architecture Behavioral of Counter is
     signal reg_value: std_logic_vector(size-1 downto 0);
 begin
-    process (clk)
+    process(clk)
     begin
         if rising_edge(clk) then
-            if rst = '1' or reg_value = max_value then
+            if rst = '1' then
                 reg_value <= (others => '0');
-            else
-                if load = '1' then
-                    reg_value <= load_value;
+            elsif load = '1' then
+                reg_value <= load_value;
+            elsif enable = '1' then
+                if increment = '1' then
+                    if unsigned(reg_value) = unsigned(max_value) then
+                        reg_value <= (others => '0');
+                    else
+                        reg_value <= std_logic_vector(unsigned(reg_value) + 1);
+                    end if;
                 else
-                    if enable = '1' then
-                        if increment = '1' then
-                            reg_value <= std_logic_vector(unsigned(reg_value) + "1");
-                        else 
-                            reg_value <= std_logic_vector(unsigned(reg_value) - "1");
-                        end if;
+                    if unsigned(reg_value) = 0 then
+                        reg_value <= max_value;
+                    else
+                        reg_value <= std_logic_vector(unsigned(reg_value) - 1);
                     end if;
                 end if;
             end if;

@@ -27,7 +27,6 @@ entity vga_controller is
     port(
         clk_axi: in std_logic;
         clk_vga: in std_logic;
-        rst: in std_logic;
         wr_x: in std_logic_vector(8 downto 0);
         wr_y: in std_logic_vector(8 downto 0);
         wr_data: in std_logic_vector(11 downto 0); -- couleur
@@ -70,25 +69,24 @@ architecture Behavioral of vga_controller is
     signal blank: std_logic;
     signal frame: std_logic;
     
-    constant x_size: integer := 480;
+    constant x_size: integer := 512;
     constant y_size: integer := 480;
     constant x_max: integer := x_size - 1;
     constant y_max: integer := y_size - 1;
     
     type mem is array (0 to (x_size * y_size) - 1) of std_logic_vector(11 downto 0);
-    signal grid: mem := (others => (others => '0'));
+    signal grid: mem := (others => "111100000000");
     signal mem_read_addr: integer;
     signal mem_write_addr: integer;
     signal mem_data_out: std_logic_vector(11 downto 0);
     
     signal read_addr_vec  : std_logic_vector(17 downto 0);
     signal write_addr_vec : std_logic_vector(17 downto 0);
-
 begin
     VGA_inst: VGA_ctrl
         -- generic map(10, '0', '0', 10, 1, 1, 1, 10, 1, 1, 1)
         generic map(31500000, '0', '0', 640, 16, 64, 120, 480, 1, 3, 16)
-        port map(clk_vga, rst, Hcount, Vcount, H_sync, V_sync, blank, frame);
+        port map(clk_vga, '0', Hcount, Vcount, H_sync, V_sync, blank, frame);
 
     process(clk_vga)
     begin
@@ -108,10 +106,10 @@ begin
 --    mem_write_addr <= to_integer(unsigned(wr_y) & unsigned(wr_x));
     read_addr_vec  <= Vcount(8 downto 0) & Hcount(8 downto 0);
     write_addr_vec <= wr_y & wr_x;
-    mem_read_addr  <= to_integer(unsigned(read_addr_vec));
+    mem_read_addr  <= to_integer(unsigned(read_addr_vec)) when (blank = '0' and unsigned(Hcount) < x_size and unsigned(Vcount) < y_size) else 0;
     mem_write_addr <= to_integer(unsigned(write_addr_vec));
     
-    process(clk_axi, wr_done)
+    process(clk_axi)
     begin
         if rising_edge(clk_axi) then
             if wr_done = '1' then

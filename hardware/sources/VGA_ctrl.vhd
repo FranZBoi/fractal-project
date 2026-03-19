@@ -65,10 +65,10 @@ architecture Behavioral of VGA_ctrl is
 	end component;
 
     constant h_max: integer := H_Sync_pulse + H_Back_porch + H_Visible + H_Front_porch;
-    constant h_max_vect: std_logic_vector(12 downto 0) := std_logic_vector(to_unsigned(h_max, 13));
+    constant h_max_vect: std_logic_vector(12 downto 0) := std_logic_vector(to_unsigned(h_max - 1, 13));
 
     constant v_max: integer := V_Sync_pulse + V_Back_porch + V_Visible + V_Front_porch;
-    constant v_max_vect: std_logic_vector(12 downto 0) := std_logic_vector(to_unsigned(v_max, 13));
+    constant v_max_vect: std_logic_vector(12 downto 0) := std_logic_vector(to_unsigned(v_max - 1, 13));
 
     
     constant h_sync_pulse_min: std_logic_vector(12 downto 0) := std_logic_vector(to_unsigned(0, 13));

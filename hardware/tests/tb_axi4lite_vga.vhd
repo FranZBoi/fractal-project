@@ -1,219 +1,311 @@
-library IEEE;
-use IEEE.STD_LOGIC_1164.ALL;
-use IEEE.NUMERIC_STD.ALL;
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
 
 library std;
 use std.env.finish;
 
 library sim_axi;
-use sim_axi.sim_axi_wr_pkg.ALL;
-use sim_axi.sim_axi_rd_pkg.ALL;
+use sim_axi.sim_axi_rd_pkg.all;
+use sim_axi.sim_axi_wr_pkg.all;
 
 entity tb_axi4lite_vga is
 end tb_axi4lite_vga;
 
-architecture Behavioral of tb_axi4lite_vga is
+architecture behavioral of tb_axi4lite_vga is
 
-    component axi4lite_vga is
-        generic (
-            C_AXI_DATA_WIDTH : integer := 32;
-            C_AXI_ADDR_WIDTH : integer := 32;
-            C_DATA_WIDTH     : integer := 32;
-            C_ADDR_WIDTH     : integer := 4
-        );
-        port (
-            s_axi_aclk    : in  std_logic;
-            s_axi_aresetn : in  std_logic;
-            s_axi_awaddr  : in  std_logic_vector(C_AXI_ADDR_WIDTH-1 downto 0);
-            s_axi_awvalid : in  std_logic;
-            s_axi_awready : out std_logic;
-            s_axi_wdata   : in  std_logic_vector(C_AXI_DATA_WIDTH-1 downto 0);
-            s_axi_wstrb   : in  std_logic_vector(C_AXI_DATA_WIDTH/8-1 downto 0);
-            s_axi_wvalid  : in  std_logic;
-            s_axi_wready  : out std_logic;
-            s_axi_bresp   : out std_logic_vector(1 downto 0);
-            s_axi_bvalid  : out std_logic;
-            s_axi_bready  : in  std_logic;
-            s_axi_araddr  : in  std_logic_vector(C_AXI_ADDR_WIDTH-1 downto 0);
-            s_axi_arvalid : in  std_logic;
-            s_axi_arready : out std_logic;
-            s_axi_rdata   : out std_logic_vector(C_AXI_DATA_WIDTH-1 downto 0);
-            s_axi_rresp   : out std_logic_vector(1 downto 0);
-            s_axi_rvalid  : out std_logic;
-            s_axi_rready  : in  std_logic;
-            vga_wr_x      : out std_logic_vector(8 downto 0);
-            vga_wr_y      : out std_logic_vector(8 downto 0);
-            vga_wr_data   : out std_logic_vector(11 downto 0);
-            vga_wr_cmd    : out std_logic
-        );
-    end component axi4lite_vga;
+  constant C_AXI_DATA_WIDTH : integer := 32;
+  constant C_AXI_ADDR_WIDTH : integer := 32;
+  constant C_DATA_WIDTH     : integer := 32;
+  constant C_ADDR_WIDTH     : integer := 4;
 
-    constant C_DATA_WIDTH     : integer := 32;
-    constant C_ADDR_WIDTH     : integer := 4;
-    constant C_AXI_DATA_WIDTH : integer := 32;
-    constant C_AXI_ADDR_WIDTH : integer := 32;
-
-    constant CLK_PERIOD : time := 10 ns;
-
-    signal clk_i  : std_logic := '0';
-    signal resetn : std_logic := '0';
-
-    signal axi_write_in  : axi4lite_wr_bus_in := (
-        awready => '0',
-        wready  => '0',
-        bvalid  => '0',
-        bresp   => (others => '0')
+  component axi4lite_vga is
+    generic (
+      C_AXI_DATA_WIDTH : integer := 32;
+      C_AXI_ADDR_WIDTH : integer := 32;
+      C_DATA_WIDTH     : integer := 32;
+      C_ADDR_WIDTH     : integer := 4
     );
-    signal axi_write_out : axi4lite_wr_bus_out := (
-        awvalid => '0',
-        awaddr  => (others => '0'),
-        wvalid  => '0',
-        wstrb   => (others => '0'),
-        wdata   => (others => '0'),
-        bready  => '0'
+    port (
+      s_axi_aclk    : in  std_logic;
+      s_axi_aresetn : in  std_logic;
+      s_axi_awaddr  : in  std_logic_vector(C_AXI_ADDR_WIDTH-1 downto 0);
+      s_axi_awvalid : in  std_logic;
+      s_axi_awready : out std_logic;
+      s_axi_wdata   : in  std_logic_vector(C_AXI_DATA_WIDTH-1 downto 0);
+      s_axi_wstrb   : in  std_logic_vector((C_AXI_DATA_WIDTH/8)-1 downto 0);
+      s_axi_wvalid  : in  std_logic;
+      s_axi_wready  : out std_logic;
+      s_axi_bresp   : out std_logic_vector(1 downto 0);
+      s_axi_bvalid  : out std_logic;
+      s_axi_bready  : in  std_logic;
+      s_axi_araddr  : in  std_logic_vector(C_AXI_ADDR_WIDTH-1 downto 0);
+      s_axi_arvalid : in  std_logic;
+      s_axi_arready : out std_logic;
+      s_axi_rdata   : out std_logic_vector(C_AXI_DATA_WIDTH-1 downto 0);
+      s_axi_rresp   : out std_logic_vector(1 downto 0);
+      s_axi_rvalid  : out std_logic;
+      s_axi_rready  : in  std_logic;
+      vga_wr_x      : out std_logic_vector(8 downto 0);
+      vga_wr_y      : out std_logic_vector(8 downto 0);
+      vga_wr_data   : out std_logic_vector(11 downto 0);
+      vga_wr_cmd    : out std_logic
     );
-    signal axi_read_in   : axi4lite_rd_bus_in := (
-        arready => '0',
-        rvalid  => '0',
-        rdata   => (others => '0'),
-        rresp   => (others => '0')
-    );
-    signal axi_read_out  : axi4lite_rd_bus_out := (
-        arvalid => '0',
-        araddr  => (others => '0'),
-        rready  => '0'
-    );
+  end component;
 
-    -- Adresses des registres VGA
-    constant ADDR_X    : integer := 0;   -- 0x0
-    constant ADDR_Y    : integer := 4;   -- 0x4
-    constant ADDR_DATA : integer := 8;   -- 0x8
-    constant ADDR_CMD  : integer := 12;  -- 0xC
+  signal s_axi_aclk    : std_logic := '1';
+  signal s_axi_aresetn : std_logic := '0';
 
-    constant CMD_SEND : std_logic_vector(C_DATA_WIDTH-1 downto 0) := std_logic_vector(to_unsigned(1, C_DATA_WIDTH));
+  constant s_axi_aclk_period : time := 10 ns;
 
-    -- Signaux de sortie VGA à observer
-    signal vga_wr_x    : std_logic_vector(8 downto 0);
-    signal vga_wr_y    : std_logic_vector(8 downto 0);
-    signal vga_wr_data : std_logic_vector(11 downto 0);
-    signal vga_wr_cmd  : std_logic;
+  -- AXI register map
+  constant X_BASEADDR    : integer := 0;
+  constant Y_BASEADDR    : integer := 4;
+  constant DATA_BASEADDR : integer := 8;
+  constant CMD_BASEADDR  : integer := 12;
 
-    signal rd_data : std_logic_vector(31 downto 0) := (others => '0');
+  constant C_SEND_CMD : std_logic_vector(31 downto 0) := X"00000001";
+
+  -- Test values
+  constant C_TEST_X0    : std_logic_vector(31 downto 0) := X"0000000A"; -- 10
+  constant C_TEST_Y0    : std_logic_vector(31 downto 0) := X"00000014"; -- 20
+  constant C_TEST_DATA0 : std_logic_vector(31 downto 0) := X"00000F00"; -- red
+
+  constant C_TEST_X1    : std_logic_vector(31 downto 0) := X"00000000"; -- 0
+  constant C_TEST_Y1    : std_logic_vector(31 downto 0) := X"00000000"; -- 0
+  constant C_TEST_DATA1 : std_logic_vector(31 downto 0) := X"000000F0"; -- green
+
+  signal s_axi_wr_bus_in : axi4lite_wr_bus_in := (
+    awready => '0',
+    wready  => '0',
+    bvalid  => '0',
+    bresp   => (others => '0')
+  );
+
+  signal s_axi_wr_bus_out : axi4lite_wr_bus_out := (
+    awvalid => '0',
+    awaddr  => (others => '0'),
+    wvalid  => '0',
+    wstrb   => (others => '0'),
+    wdata   => (others => '0'),
+    bready  => '0'
+  );
+
+  signal s_axi_rd_bus_in : axi4lite_rd_bus_in := (
+    arready => '0',
+    rvalid  => '0',
+    rdata   => (others => '0'),
+    rresp   => (others => '0')
+  );
+
+  signal s_axi_rd_bus_out : axi4lite_rd_bus_out := (
+    arvalid => '0',
+    araddr  => (others => '0'),
+    rready  => '0'
+  );
+
+  -- Read data
+  signal rd_data : std_logic_vector(C_AXI_DATA_WIDTH-1 downto 0) := (others => '0');
+
+  -- VGA outputs
+  signal vga_wr_x    : std_logic_vector(8 downto 0);
+  signal vga_wr_y    : std_logic_vector(8 downto 0);
+  signal vga_wr_data : std_logic_vector(11 downto 0);
+  signal vga_wr_cmd  : std_logic;
+
+  -- Pulse monitor for vga_wr_cmd
+  signal vga_cmd_pulse_count : integer := 0;
 
 begin
 
-    clk_proc: process
-    begin
-        clk_i <= '1';
-        wait for CLK_PERIOD/2;
-        clk_i <= '0';
-        wait for CLK_PERIOD/2;
-    end process;
+  dut : axi4lite_vga
+    generic map (
+      C_AXI_DATA_WIDTH => C_AXI_DATA_WIDTH,
+      C_AXI_ADDR_WIDTH => C_AXI_ADDR_WIDTH,
+      C_DATA_WIDTH     => C_DATA_WIDTH,
+      C_ADDR_WIDTH     => C_ADDR_WIDTH
+    )
+    port map (
+      s_axi_aclk    => s_axi_aclk,
+      s_axi_aresetn => s_axi_aresetn,
 
-    reset_proc: process
-    begin
-        resetn <= '0';
-        wait for 3 * CLK_PERIOD;
-        resetn <= '1';
-        wait;
-    end process;
+      s_axi_awaddr  => s_axi_wr_bus_out.awaddr(C_AXI_ADDR_WIDTH-1 downto 0),
+      s_axi_awvalid => s_axi_wr_bus_out.awvalid,
+      s_axi_awready => s_axi_wr_bus_in.awready,
+      s_axi_wdata   => s_axi_wr_bus_out.wdata,
+      s_axi_wstrb   => s_axi_wr_bus_out.wstrb,
+      s_axi_wvalid  => s_axi_wr_bus_out.wvalid,
+      s_axi_wready  => s_axi_wr_bus_in.wready,
+      s_axi_bresp   => s_axi_wr_bus_in.bresp,
+      s_axi_bvalid  => s_axi_wr_bus_in.bvalid,
+      s_axi_bready  => s_axi_wr_bus_out.bready,
 
-    stim_proc: process
-    begin
-        wait until resetn = '1';
-        wait for 10 * CLK_PERIOD;
+      s_axi_araddr  => s_axi_rd_bus_out.araddr(C_AXI_ADDR_WIDTH-1 downto 0),
+      s_axi_arvalid => s_axi_rd_bus_out.arvalid,
+      s_axi_arready => s_axi_rd_bus_in.arready,
+      s_axi_rdata   => s_axi_rd_bus_in.rdata,
+      s_axi_rresp   => s_axi_rd_bus_in.rresp,
+      s_axi_rvalid  => s_axi_rd_bus_in.rvalid,
+      s_axi_rready  => s_axi_rd_bus_out.rready,
 
-        -- Test 1 : écrire pixel rouge en (10, 20)
-        axi4lite_write(ADDR_X,    x"0000000A", axi_write_in, axi_write_out); -- x=10
-        wait for CLK_PERIOD;
-        assert vga_wr_x = "000001010"
-            report "wr_x should be 10"
-            severity error;
+      vga_wr_x      => vga_wr_x,
+      vga_wr_y      => vga_wr_y,
+      vga_wr_data   => vga_wr_data,
+      vga_wr_cmd    => vga_wr_cmd
+    );
 
-        axi4lite_write(ADDR_Y,    x"00000014", axi_write_in, axi_write_out); -- y=20
-        wait for CLK_PERIOD;
-        assert vga_wr_y = "000010100"
-            report "wr_y should be 20"
-            severity error;
+  -- Same clock style as tb_axi4lite_uart
+  s_axi_aclk <= not s_axi_aclk after s_axi_aclk_period / 2;
 
-        axi4lite_write(ADDR_DATA, x"00000F00", axi_write_in, axi_write_out); -- rouge
-        wait for CLK_PERIOD;
-        assert vga_wr_data = x"F00"
-            report "wr_data should be 0xF00 (red)"
-            severity error;
+  -- Capture command pulses robustly
+  cmd_pulse_mon_proc : process(s_axi_aclk, s_axi_aresetn)
+  begin
+    if s_axi_aresetn = '0' then
+      vga_cmd_pulse_count <= 0;
+    elsif rising_edge(s_axi_aclk) then
+      if vga_wr_cmd = '1' then
+        vga_cmd_pulse_count <= vga_cmd_pulse_count + 1;
+      end if;
+    end if;
+  end process;
 
-        axi4lite_write(ADDR_CMD,  CMD_SEND,    axi_write_in, axi_write_out); -- send
-        wait for CLK_PERIOD;
-        assert vga_wr_cmd = '1'
-            report "wr_cmd should pulse to 1 after SEND_CMD"
-            severity error;
+  waveform_proc : process
+    variable cmd_count_ref : integer := 0;
+  begin
+    -- Hold reset
+    s_axi_aresetn <= '0';
+    wait for s_axi_aclk_period * 10;
+    s_axi_aresetn <= '1';
+    wait for s_axi_aclk_period * 4;
 
-        wait for CLK_PERIOD;
-        assert vga_wr_cmd = '0'
-            report "wr_cmd should auto-clear after 1 cycle"
-            severity error;
+    --------------------------------------------------------------------------
+    -- Test 1 : write pixel red at (10,20)
+    --------------------------------------------------------------------------
+    report "Write X register = 10" severity note;
+    axi4lite_write(X_BASEADDR, C_TEST_X0, s_axi_wr_bus_in, s_axi_wr_bus_out);
+    wait for s_axi_aclk_period * 4;
+    assert vga_wr_x = std_logic_vector(to_unsigned(10, 9))
+      report "# Error writing X register"
+      severity failure;
+    assert vga_cmd_pulse_count = cmd_count_ref
+      report "# Error: vga_wr_cmd pulsed while writing X register"
+      severity failure;
 
-        -- Test 2 : lire back les registres X et Y
-        axi4lite_read(ADDR_X, rd_data, axi_read_in, axi_read_out);
-        wait for CLK_PERIOD;
-        assert rd_data(8 downto 0) = "000001010"
-            report "read back wr_x should be 10"
-            severity error;
+    report "Write Y register = 20" severity note;
+    axi4lite_write(Y_BASEADDR, C_TEST_Y0, s_axi_wr_bus_in, s_axi_wr_bus_out);
+    wait for s_axi_aclk_period * 4;
+    assert vga_wr_y = std_logic_vector(to_unsigned(20, 9))
+      report "# Error writing Y register"
+      severity failure;
+    assert vga_cmd_pulse_count = cmd_count_ref
+      report "# Error: vga_wr_cmd pulsed while writing Y register"
+      severity failure;
 
-        axi4lite_read(ADDR_Y, rd_data, axi_read_in, axi_read_out);
-        wait for CLK_PERIOD;
-        assert rd_data(8 downto 0) = "000010100"
-            report "read back wr_y should be 20"
-            severity error;
+    report "Write DATA register = 0xF00" severity note;
+    axi4lite_write(DATA_BASEADDR, C_TEST_DATA0, s_axi_wr_bus_in, s_axi_wr_bus_out);
+    wait for s_axi_aclk_period * 4;
+    assert vga_wr_data = X"F00"
+      report "# Error writing DATA register"
+      severity failure;
+    assert vga_cmd_pulse_count = cmd_count_ref
+      report "# Error: vga_wr_cmd pulsed while writing DATA register"
+      severity failure;
 
-        -- Test 3 : pixel vert en (0, 0)
-        axi4lite_write(ADDR_X,    x"00000000", axi_write_in, axi_write_out);
-        axi4lite_write(ADDR_Y,    x"00000000", axi_write_in, axi_write_out);
-        axi4lite_write(ADDR_DATA, x"000000F0", axi_write_in, axi_write_out); -- vert
-        axi4lite_write(ADDR_CMD,  CMD_SEND,    axi_write_in, axi_write_out);
-        wait for CLK_PERIOD;
-        assert vga_wr_cmd = '1'
-            report "wr_cmd should pulse for green pixel"
-            severity error;
+    report "Read back X register" severity note;
+    axi4lite_read(X_BASEADDR, rd_data, s_axi_rd_bus_in, s_axi_rd_bus_out);
+    assert rd_data(8 downto 0) = std_logic_vector(to_unsigned(10, 9))
+      report "# Error reading X register"
+      severity failure;
+    wait for s_axi_aclk_period * 4;
 
-        report "-- Simulation VGA completed successfully --" severity note;
-        finish;
-    end process;
+    report "Read back Y register" severity note;
+    axi4lite_read(Y_BASEADDR, rd_data, s_axi_rd_bus_in, s_axi_rd_bus_out);
+    assert rd_data(8 downto 0) = std_logic_vector(to_unsigned(20, 9))
+      report "# Error reading Y register"
+      severity failure;
+    wait for s_axi_aclk_period * 4;
 
-    dut : axi4lite_vga
-        generic map(
-            C_AXI_DATA_WIDTH => C_AXI_DATA_WIDTH,
-            C_AXI_ADDR_WIDTH => C_AXI_ADDR_WIDTH,
-            C_DATA_WIDTH     => C_DATA_WIDTH,
-            C_ADDR_WIDTH     => C_ADDR_WIDTH
-        )
-        port map(
-            s_axi_aclk    => clk_i,
-            s_axi_aresetn => resetn,
+    report "Read back DATA register" severity note;
+    axi4lite_read(DATA_BASEADDR, rd_data, s_axi_rd_bus_in, s_axi_rd_bus_out);
+    assert rd_data(11 downto 0) = X"F00"
+      report "# Error reading DATA register"
+      severity failure;
+    wait for s_axi_aclk_period * 4;
 
-            s_axi_awaddr  => axi_write_out.awaddr,
-            s_axi_awvalid => axi_write_out.awvalid,
-            s_axi_awready => axi_write_in.awready,
-            s_axi_wdata   => axi_write_out.wdata,
-            s_axi_wstrb   => axi_write_out.wstrb,
-            s_axi_wvalid  => axi_write_out.wvalid,
-            s_axi_wready  => axi_write_in.wready,
-            s_axi_bresp   => axi_write_in.bresp,
-            s_axi_bvalid  => axi_write_in.bvalid,
-            s_axi_bready  => axi_write_out.bready,
+    report "Write CMD register to send pixel" severity note;
+    axi4lite_write(CMD_BASEADDR, C_SEND_CMD, s_axi_wr_bus_in, s_axi_wr_bus_out);
+    wait for s_axi_aclk_period * 4;
+    cmd_count_ref := cmd_count_ref + 1;
+    assert vga_cmd_pulse_count = cmd_count_ref
+      report "# Error: no vga_wr_cmd pulse after CMD write"
+      severity failure;
 
-            s_axi_araddr  => axi_read_out.araddr,
-            s_axi_arvalid => axi_read_out.arvalid,
-            s_axi_arready => axi_read_in.arready,
-            s_axi_rdata   => axi_read_in.rdata,
-            s_axi_rresp   => axi_read_in.rresp,
-            s_axi_rvalid  => axi_read_in.rvalid,
-            s_axi_rready  => axi_read_out.rready,
+    -- Outputs must still hold last written values
+    assert vga_wr_x = std_logic_vector(to_unsigned(10, 9))
+      report "# Error: X output changed unexpectedly after CMD"
+      severity failure;
+    assert vga_wr_y = std_logic_vector(to_unsigned(20, 9))
+      report "# Error: Y output changed unexpectedly after CMD"
+      severity failure;
+    assert vga_wr_data = X"F00"
+      report "# Error: DATA output changed unexpectedly after CMD"
+      severity failure;
 
-            vga_wr_x      => vga_wr_x,
-            vga_wr_y      => vga_wr_y,
-            vga_wr_data   => vga_wr_data,
-            vga_wr_cmd    => vga_wr_cmd
-        );
+    --------------------------------------------------------------------------
+    -- Test 2 : write pixel green at (0,0)
+    --------------------------------------------------------------------------
+    report "Write X register = 0" severity note;
+    axi4lite_write(X_BASEADDR, C_TEST_X1, s_axi_wr_bus_in, s_axi_wr_bus_out);
+    wait for s_axi_aclk_period * 4;
+    assert vga_wr_x = std_logic_vector(to_unsigned(0, 9))
+      report "# Error writing X register (test 2)"
+      severity failure;
 
-end architecture;
+    report "Write Y register = 0" severity note;
+    axi4lite_write(Y_BASEADDR, C_TEST_Y1, s_axi_wr_bus_in, s_axi_wr_bus_out);
+    wait for s_axi_aclk_period * 4;
+    assert vga_wr_y = std_logic_vector(to_unsigned(0, 9))
+      report "# Error writing Y register (test 2)"
+      severity failure;
+
+    report "Write DATA register = 0x0F0" severity note;
+    axi4lite_write(DATA_BASEADDR, C_TEST_DATA1, s_axi_wr_bus_in, s_axi_wr_bus_out);
+    wait for s_axi_aclk_period * 4;
+    assert vga_wr_data = X"0F0"
+      report "# Error writing DATA register (test 2)"
+      severity failure;
+
+    report "Write CMD register to send second pixel" severity note;
+    axi4lite_write(CMD_BASEADDR, C_SEND_CMD, s_axi_wr_bus_in, s_axi_wr_bus_out);
+    wait for s_axi_aclk_period * 4;
+    cmd_count_ref := cmd_count_ref + 1;
+    assert vga_cmd_pulse_count = cmd_count_ref
+      report "# Error: no vga_wr_cmd pulse after second CMD write"
+      severity failure;
+
+    report "Read back X register (test 2)" severity note;
+    axi4lite_read(X_BASEADDR, rd_data, s_axi_rd_bus_in, s_axi_rd_bus_out);
+    assert rd_data(8 downto 0) = std_logic_vector(to_unsigned(0, 9))
+      report "# Error reading X register (test 2)"
+      severity failure;
+    wait for s_axi_aclk_period * 4;
+
+    report "Read back Y register (test 2)" severity note;
+    axi4lite_read(Y_BASEADDR, rd_data, s_axi_rd_bus_in, s_axi_rd_bus_out);
+    assert rd_data(8 downto 0) = std_logic_vector(to_unsigned(0, 9))
+      report "# Error reading Y register (test 2)"
+      severity failure;
+    wait for s_axi_aclk_period * 4;
+
+    report "Read back DATA register (test 2)" severity note;
+    axi4lite_read(DATA_BASEADDR, rd_data, s_axi_rd_bus_in, s_axi_rd_bus_out);
+    assert rd_data(11 downto 0) = X"0F0"
+      report "# Error reading DATA register (test 2)"
+      severity failure;
+    wait for s_axi_aclk_period * 4;
+
+    report "-- Simulation VGA completed successfully --" severity note;
+    finish;
+  end process waveform_proc;
+
+end behavioral;

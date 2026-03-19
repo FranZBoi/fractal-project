@@ -466,10 +466,6 @@
               }
             }
           },
-          "rst": {
-            "type": "rst",
-            "direction": "I"
-          },
           "wr_x": {
             "direction": "I",
             "left": "8",
@@ -1401,6 +1397,21 @@
       }
     },
     "nets": {
+      "M02_ARESETN_1": {
+        "ports": [
+          "rst_clk_wiz_1_100M/peripheral_aresetn",
+          "microblaze_0_axi_periph/M02_ARESETN",
+          "microblaze_0_axi_periph/M03_ARESETN",
+          "microblaze_0_axi_periph/M01_ARESETN",
+          "microblaze_0_axi_periph/M00_ARESETN",
+          "microblaze_0_axi_periph/S00_ARESETN",
+          "microblaze_0_axi_periph/ARESETN",
+          "axi_uartlite_0/s_axi_aresetn",
+          "axi4lite_vga_0/s_axi_aresetn",
+          "mdm_1/S_AXI_ARESETN",
+          "microblaze_0_axi_intc/s_axi_aresetn"
+        ]
+      },
       "axi4lite_vga_0_vga_wr_cmd": {
         "ports": [
           "axi4lite_vga_0/vga_wr_cmd",
@@ -1431,7 +1442,27 @@
           "microblaze_0_xlconcat/In1"
         ]
       },
-      "clk_wiz_1_clk_vga": {
+      "clk_mcu": {
+        "ports": [
+          "clk_wiz_1/clk_mcu",
+          "microblaze_0/Clk",
+          "microblaze_0_axi_periph/ACLK",
+          "microblaze_0_axi_periph/S00_ACLK",
+          "microblaze_0_axi_periph/M00_ACLK",
+          "microblaze_0_axi_intc/s_axi_aclk",
+          "microblaze_0_axi_intc/processor_clk",
+          "microblaze_0_local_memory/LMB_Clk",
+          "rst_clk_wiz_1_100M/slowest_sync_clk",
+          "axi4lite_vga_0/s_axi_aclk",
+          "microblaze_0_axi_periph/M01_ACLK",
+          "mdm_1/S_AXI_ACLK",
+          "microblaze_0_axi_periph/M02_ACLK",
+          "axi_uartlite_0/s_axi_aclk",
+          "microblaze_0_axi_periph/M03_ACLK",
+          "vga_controller_0/clk_axi"
+        ]
+      },
+      "clk_vga": {
         "ports": [
           "clk_wiz_1/clk_vga",
           "vga_controller_0/clk_vga"
@@ -1455,26 +1486,6 @@
           "rst_clk_wiz_1_100M/mb_debug_sys_rst"
         ]
       },
-      "microblaze_0_Clk": {
-        "ports": [
-          "clk_wiz_1/clk_mcu",
-          "microblaze_0/Clk",
-          "microblaze_0_axi_periph/ACLK",
-          "microblaze_0_axi_periph/S00_ACLK",
-          "microblaze_0_axi_periph/M00_ACLK",
-          "microblaze_0_axi_intc/s_axi_aclk",
-          "microblaze_0_axi_intc/processor_clk",
-          "microblaze_0_local_memory/LMB_Clk",
-          "rst_clk_wiz_1_100M/slowest_sync_clk",
-          "axi4lite_vga_0/s_axi_aclk",
-          "microblaze_0_axi_periph/M01_ACLK",
-          "mdm_1/S_AXI_ACLK",
-          "microblaze_0_axi_periph/M02_ACLK",
-          "axi_uartlite_0/s_axi_aclk",
-          "microblaze_0_axi_periph/M03_ACLK",
-          "vga_controller_0/clk_axi"
-        ]
-      },
       "microblaze_0_intr": {
         "ports": [
           "microblaze_0_xlconcat/dout",
@@ -1484,9 +1495,8 @@
       "reset_1": {
         "ports": [
           "reset",
-          "clk_wiz_1/resetn",
           "rst_clk_wiz_1_100M/ext_reset_in",
-          "vga_controller_0/rst"
+          "clk_wiz_1/resetn"
         ]
       },
       "rst_clk_wiz_1_100M_bus_struct_reset": {
@@ -1500,21 +1510,6 @@
           "rst_clk_wiz_1_100M/mb_reset",
           "microblaze_0/Reset",
           "microblaze_0_axi_intc/processor_rst"
-        ]
-      },
-      "rst_clk_wiz_1_100M_peripheral_aresetn": {
-        "ports": [
-          "rst_clk_wiz_1_100M/peripheral_aresetn",
-          "microblaze_0_axi_periph/ARESETN",
-          "microblaze_0_axi_periph/S00_ARESETN",
-          "microblaze_0_axi_periph/M00_ARESETN",
-          "microblaze_0_axi_intc/s_axi_aresetn",
-          "axi4lite_vga_0/s_axi_aresetn",
-          "microblaze_0_axi_periph/M01_ARESETN",
-          "mdm_1/S_AXI_ARESETN",
-          "microblaze_0_axi_periph/M02_ARESETN",
-          "axi_uartlite_0/s_axi_aresetn",
-          "microblaze_0_axi_periph/M03_ARESETN"
         ]
       },
       "sys_clock_1": {
