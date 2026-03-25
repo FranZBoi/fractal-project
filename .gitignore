@@ -174,13 +174,36 @@ tests/vectors
 *.bda
 
 # =======
-hardware/FractalProject
-hardware/
-!hardware/**/*.vhd
-!hardware/**/*.xci
-!hardware/**/*.bd
 
 data/vectors1million.txt
 
-**/_ide
-**_platform/
+# Vitis
+software/**/_ide
+software/*_platform
+software/**/src/README.txt
+software/**/src/app.yaml
+software/**/src/CMakeLists.txt
+
+# Vivado
+hardware/FractalProject
+hardware/designs/**/*.hwh
+hardware/designs/**/sim
+hardware/designs/**/synth
+hardware/designs/**/sysc
+hardware/designs/**/ipshared
+hardware/designs/**/ui
+hardware/designs/**/*.bmj
+hardware/designs/**/*.bmm
+hardware/designs/**/*.bxml
+hardware/designs/**/*_bmstub.v
+hardware/designs/**/*.cpp
+hardware/designs/**/*.h
+hardware/designs/**/*.dcp
+hardware/designs/**/*.xdc
+hardware/designs/**/*.xml
+hardware/designs/**/*_netlist.*
+hardware/designs/**/*_stub.*
+hardware/designs/**/*_wiz_*.*
+hardware/designs/**/*.elf
+
+

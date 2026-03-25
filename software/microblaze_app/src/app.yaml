@@ -1,4 +1,0 @@
-domain_path: C:\franz_ws\fractal-project\software\microblaze_platform\export\microblaze_platform\sw\standalone_microblaze_0
-app_src_dir: C:\Xilinx\Vitis\2024.2\data\embeddedsw\lib\sw_apps\empty_application
-template: empty_application
-lang: c
