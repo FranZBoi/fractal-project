@@ -30,10 +30,8 @@ static u8 uart_getc(XUartLite *Uart) {
     return c;
 }
 */
-#define VGA_X XPAR_AXI4LITE_VGA_0_BASEADDR
-#define VGA_Y XPAR_AXI4LITE_VGA_0_BASEADDR + 4
-#define VGA_DATA XPAR_AXI4LITE_VGA_0_BASEADDR + 8
-#define VGA_CMD XPAR_AXI4LITE_VGA_0_BASEADDR + 12
+#define VGA_WIDTH 640
+#define VGA_HEIGHT 480
 
 int main(void) {
     /*xil_printf("\r\nPrintf OK\r\n");
@@ -46,12 +44,9 @@ int main(void) {
         return XST_FAILURE;
     }*/
 
-    for (uint32_t x = 0; x < FRACTAL_W; x++) {
-        for (uint32_t y = 0; y < FRACTAL_H; y++) {
-            Xil_Out32(VGA_X, x);
-            Xil_Out32(VGA_Y, y);
-            Xil_Out32(VGA_DATA, fractal_pixels[y][x]);
-            Xil_Out32(VGA_CMD, 0x1);
+    for (uint32_t y = 0; y < FRACTAL_H; y++) {
+        for (uint32_t x = 0; x < FRACTAL_W; x++) {
+            Xil_Out32(XPAR_VGA_CONTROLLER_0_BASEADDR + ((y * VGA_WIDTH + x) * 4), fractal_pixels[y][x]);
         }
     }
 /*

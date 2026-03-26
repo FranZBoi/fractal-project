@@ -207,3 +207,6 @@ hardware/designs/**/*_wiz_*.*
 hardware/designs/**/*.elf
 
 
+software/.rigel_lopper
+hardware/ip_repo/**/example_designs
+hardware/designs/**/drivers
