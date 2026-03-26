@@ -4,7 +4,10 @@
 #include "xil_printf.h"*/
 #include <stdint.h>
 #include "xil_io.h"
-#include "fractal_pixels.h"
+//#include "fractal_pixels.h"
+#include "mandelbrot.c"
+#include "mandelbrot.h"
+
 /*
 static void uart_putc(XUartLite *Uart, u8 c) {
     while (XUartLite_Send(Uart, &c, 1) != 1) {
@@ -44,11 +47,26 @@ int main(void) {
         return XST_FAILURE;
     }*/
 
-    for (uint32_t y = 0; y < FRACTAL_H; y++) {
-        for (uint32_t x = 0; x < FRACTAL_W; x++) {
-            Xil_Out32(XPAR_VGA_CONTROLLER_0_BASEADDR + ((y * VGA_WIDTH + x) * 4), fractal_pixels[y][x]);
+//    for (uint32_t y = 0; y < FRACTAL_H; y++) {
+//        for (uint32_t x = 0; x < FRACTAL_W; x++) {
+//            Xil_Out32(XPAR_VGA_CONTROLLER_0_BASEADDR + ((y * VGA_WIDTH + x) * 4), fractal_pixels[y][x]);
+//        }
+//    }
+
+    for (int row = 0; row < H; row++) {
+        int32_t cy = YMIN + row * YSTEP;
+
+        for (int col = 0; col < W; col++) {
+            int32_t cx = XMIN + col * XSTEP;
+
+            int      iter  = mandelbrot_iter(cx, cy);
+            uint32_t color = mandelbrot_color(iter);
+
+            uint32_t offset = (row * W + col) * 4;
+            Xil_Out32(XPAR_VGA_CONTROLLER_0_BASEADDR + offset, color);
         }
     }
+
 /*
     uart_puts(&Uart, "\r\nTesting UARTLite\r\n");
     uart_puts(&Uart, "Waiting chars..\r\n");
