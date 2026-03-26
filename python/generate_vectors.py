@@ -1,11 +1,11 @@
 import numpy as np
 
 # Paramètres Q format
-Q_INT  = 3 # 4 ? bit de signe
-Q_FRAC = 28   # Q3.28 → total 31 bits + 1 signe = 32 bits
+Q_INT  = 2 # 4 ? bit de signe
+Q_FRAC = 29   # Q3.28 → total 31 bits + 1 signe = 32 bits
 
-iter_max = 10000
-n_samples = 23400  # nombre de points aléatoires
+iter_max = 1000
+n_samples = 100  # nombre de points aléatoires
 
 # Calcul Mandelbrot
 def mandelbrot(c, max_iter):

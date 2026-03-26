@@ -4,6 +4,7 @@ use IEEE.NUMERIC_STD.ALL;
 
 use std.textio.all;
 use ieee.std_logic_textio.all;
+use std.env.finish;
 
 entity tb_fractal_coproc is
 end tb_fractal_coproc;
@@ -25,7 +26,7 @@ architecture tb of tb_fractal_coproc is
     signal start_i  : std_logic := '0';
     signal done_o   : std_logic;
     
-    component fractal_coproc
+    component fractal_coprocessor
         port (
             clk_i   : in  std_logic;
             resetn  : in  std_logic;
@@ -39,7 +40,7 @@ architecture tb of tb_fractal_coproc is
     end component;
     
 begin
-    dut : fractal_coproc
+    dut : fractal_coprocessor
         port map (
             clk_i   => clk_i,
             resetn  => resetn,
@@ -125,7 +126,7 @@ begin
              & "  FAIL=" & integer'image(fail)
         severity note;
 
-        wait;
+        finish;
     end process;
 
 end tb;
