@@ -24,9 +24,8 @@ int timer_init(timer_t *timer, UINTPTR base_address, uint32_t clock_hz, uint8_t 
     return XST_SUCCESS;
 }
 
-void timer_reset_and_start(timer_t *timer) {
+void timer_reset(timer_t *timer) {
     XTmrCtr_Reset(&timer->instance, timer->counter_number);
-    XTmrCtr_Start(&timer->instance, timer->counter_number);
 }
 
 void timer_start(timer_t *timer) {

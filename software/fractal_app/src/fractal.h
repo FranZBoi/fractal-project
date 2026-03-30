@@ -5,6 +5,8 @@
 #include "xil_types.h"
 #include <stdint.h>
 
+#define FRACTAL_INTERRUPT_ID 2
+
 typedef struct {
     UINTPTR baseAddress;
 } fractal_t;

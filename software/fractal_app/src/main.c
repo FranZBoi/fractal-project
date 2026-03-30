@@ -1,9 +1,37 @@
 #include "xstatus.h"
 #include <stdint.h>
-#include "mandelbrot.c"
+#include <xil_printf.h>
 #include "mandelbrot.h"
-#include "uart.c"
 #include "uart.h"
+#include "interruption.h"
+#include "timer.h"
+#include "fractal.h"
+
+static fractal_t fractal;
+static timer_t timer;
+
+static volatile int frac_done = 0;
+static volatile uint32_t frac_stop = 0;
+static volatile uint32_t frac_result = 0;
+
+static uint32_t frame_start = 0;
+
+#define COUNTER_PRINT 10000
+static uint32_t counter = 0;
+static uint32_t sum_ticks = 0;
+
+static volatile fractal_function current_function;
+
+static void fractalIsr(void *CallbackRef) {
+    fractal_t *instance = (fractal_t *)CallbackRef;
+
+    frac_stop = timer_getTicks(&timer);
+    frac_result = fractal_getResult(instance);
+
+    fractal_clearDone(instance);
+
+    frac_done = 1;
+}
 
 static void apply_zoom(int32_t *min, int32_t *max, int num, int den) {
     int64_t center = ((int64_t)*min + *max) / 2;
@@ -13,21 +41,98 @@ static void apply_zoom(int32_t *min, int32_t *max, int num, int den) {
     *max = (int32_t)(center + half);
 }
 
+int32_t frac_c(int32_t cx, int32_t cy, uint32_t iter) {
+    
+    uint32_t start = timer_getTicks(&timer);
+
+    uint32_t result = mandelbrot_fractal(cx, cy, iter);
+    
+    uint32_t stop = timer_getTicks(&timer);
+
+    uint32_t elapsed_ticks = timer_elapsedTicks(start, stop);
+    sum_ticks += elapsed_ticks;
+    counter++;
+    if (counter >= COUNTER_PRINT) {
+        xil_printf("Fractal C Time average for %d pixels: %dus\n", COUNTER_PRINT, timer_ticksToUs(&timer, sum_ticks) / counter);
+        sum_ticks = 0;
+        counter = 0;
+    }
+    
+    return result;
+}
+
+int32_t frac_coproc(int32_t cx, int32_t cy, uint32_t iter) {
+    frac_done = 0;
+    frac_result = 0;
+    frac_stop = 0;
+
+    fractal_setInput(&fractal, cx, cy, iter);
+
+    uint32_t frac_start = timer_getTicks(&timer);
+    fractal_start(&fractal, 1);
+
+    while (!frac_done) {
+        ;
+    }
+
+    uint32_t result = frac_result;
+    uint32_t elapsed_ticks = timer_elapsedTicks(frac_start, frac_stop);
+    sum_ticks += elapsed_ticks;
+    counter++;
+    if (counter >= COUNTER_PRINT) {
+        xil_printf("Fractal CoProc Time average for %d pixels: %dus\n", COUNTER_PRINT, timer_ticksToUs(&timer, sum_ticks) / counter);
+        sum_ticks = 0;
+        counter = 0;
+    }
+    
+    return result;
+}
+
 int main(void) {
-    if (uart_init() != XST_SUCCESS)
+    int status = interrupt_init();
+    if (status != XST_SUCCESS) {
+        return status;
+    }
+
+    if (uart_init() != XST_SUCCESS) {
         return XST_FAILURE;
+    }
+    
+    fractal_init(&fractal, XPAR_FRACTAL_COPROCESSOR_0_BASEADDR);
+    current_function = frac_c;
+
+    status = timer_init(&timer, XPAR_XTMRCTR_0_BASEADDR, XPAR_XTMRCTR_0_CLOCK_FREQUENCY, 0);
+    if (status != XST_SUCCESS) {
+        xil_printf("Timer setup failed: %d\n", status);
+        return -1;
+    }
+
+    status = interrupt_register(FRACTAL_INTERRUPT_ID, (XInterruptHandler)fractalIsr, &fractal);
+    if (status != XST_SUCCESS) {
+        return status;
+    }
+
+    interrupt_enable(FRACTAL_INTERRUPT_ID);
 
     int32_t re_min = RE_MIN_DEFAULT;
     int32_t re_max = RE_MAX_DEFAULT;
     int32_t im_min = IM_MIN_DEFAULT;
     int32_t im_max = IM_MAX_DEFAULT;
 
-    uart_puts("\r\nMandelbrot - fleches + / - pour naviguer\r\n");
+    uart_puts("\r\nMandelbrot\r\n");
 
     while (1) {
-        mandelbrot_render(re_min, re_max, im_min, im_max);
+        timer_reset(&timer);
+        sum_ticks = 0;
+        counter = 0;
+        frame_start = timer_getTicks(&timer);
+        xil_printf("Render started\n");
+
+        mandelbrot_render(re_min, re_max, im_min, im_max, current_function);
 
         if (!render_abort) {
+            uint32_t frame_stop = timer_getTicks(&timer);
+            xil_printf("Time for a full frame: %dus\n",  timer_ticksToUs(&timer, timer_elapsedTicks(frame_start, frame_stop)));
             uart_puts("OK - en attente d'une touche\r\n");
             while (!render_abort) { ; }
         }
@@ -39,31 +144,45 @@ int main(void) {
         switch (key) {
             case KEY_LEFT:
                 re_min -= MOVE_STEP; re_max -= MOVE_STEP;
-                uart_puts("< Gauche\r\n");   break;
+                uart_puts("< Gauche\r\n");
+                break;
             case KEY_RIGHT:
                 re_min += MOVE_STEP; re_max += MOVE_STEP;
-                uart_puts("> Droite\r\n");   break;
+                uart_puts("> Droite\r\n");
+                break;
             case KEY_UP:
                 im_min += MOVE_STEP; im_max += MOVE_STEP;
-                uart_puts("^ Haut\r\n");     break;
+                uart_puts("^ Haut\r\n");
+                break;
             case KEY_DOWN:
                 im_min -= MOVE_STEP; im_max -= MOVE_STEP;
-                uart_puts("v Bas\r\n");      break;
-
-            case KEY_ZOOM_IN: // ×0.8 sur chaque demi-plage
+                uart_puts("v Bas\r\n");
+                break;
+            case KEY_ZOOM_IN: // x0.8 sur chaque demi-plage
                 apply_zoom(&re_min, &re_max, 4, 5);
                 apply_zoom(&im_min, &im_max, 4, 5);
-                uart_puts("+ Zoom in\r\n");  break;
-            case KEY_ZOOM_OUT: // ×1.25 sur chaque demi-plage
+                uart_puts("+ Zoom in\r\n");
+                break;
+            case KEY_ZOOM_OUT: // x1.25 sur chaque demi-plage
                 apply_zoom(&re_min, &re_max, 5, 4);
                 apply_zoom(&im_min, &im_max, 5, 4);
-                uart_puts("- Zoom out\r\n"); break;
+                uart_puts("- Zoom out\r\n");
+                break;
             case KEY_RESET:
                 re_min = RE_MIN_DEFAULT;
                 re_max = RE_MAX_DEFAULT;
                 im_min = IM_MIN_DEFAULT;
                 im_max = IM_MAX_DEFAULT;
                 uart_puts("R Reset\r\n"); break;
+            case KEY_FUNCTION:
+                if (current_function == frac_c) {
+                    current_function = frac_coproc;
+                uart_puts("Fractal Coproc function\r\n");
+                } else {
+                    current_function = frac_c;
+                uart_puts("Fractal C function\r\n");
+                }
+                break;
         }
     }
     return XST_SUCCESS;

@@ -12,7 +12,7 @@ typedef struct {
 } timer_t;
 
 int timer_init(timer_t *timer, UINTPTR base_address, uint32_t clock_hz, uint8_t counter_number);
-void timer_reset_and_start(timer_t *timer);
+void timer_reset(timer_t *timer);
 void timer_start(timer_t *timer);
 void timer_stop(timer_t *timer);
 uint32_t timer_getTicks(timer_t *timer);

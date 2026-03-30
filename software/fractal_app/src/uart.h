@@ -12,6 +12,7 @@
 #define KEY_ZOOM_IN ','
 #define KEY_ZOOM_OUT '.'
 #define KEY_RESET 'r'
+#define KEY_FUNCTION 'f'
 
 extern volatile int render_abort;
 

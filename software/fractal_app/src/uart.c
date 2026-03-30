@@ -1,9 +1,9 @@
 #include "uart.h"
 #include "xparameters.h"
 #include "xuartlite.h"
-#include "xintc.h"
 #include "xil_exception.h"
 #include "xstatus.h"
+#include "interruption.h"
 
 volatile int render_abort = 0;
 
@@ -15,7 +15,6 @@ static volatile int rx_tail = 0;
 static u8 rx_byte;
 
 static XUartLite uart;
-static XIntc intc;
 
 /* ---- ISR ---- */
 
@@ -26,7 +25,8 @@ static void recv_handler(void *ref, unsigned int byte_count) {
     if (rx_byte == 0x1B ||
         rx_byte == KEY_ZOOM_IN ||
         rx_byte == KEY_ZOOM_OUT ||
-        rx_byte == KEY_RESET)
+        rx_byte == KEY_RESET ||
+        rx_byte == KEY_FUNCTION)
         render_abort = 1;
 
     int next = (rx_head + 1) % RX_BUF_SIZE;
@@ -86,7 +86,7 @@ u8 uart_wait_key(void) {
         }
 
         /* touches simples */
-        if (c == KEY_ZOOM_IN || c == KEY_ZOOM_OUT || c == KEY_RESET)
+        if (c == KEY_ZOOM_IN || c == KEY_ZOOM_OUT || c == KEY_RESET || c == KEY_FUNCTION)
             return (u8)c;
     }
 }
@@ -98,24 +98,12 @@ int uart_init(void) {
     s = XUartLite_Initialize(&uart, XPAR_XUARTLITE_1_BASEADDR);
     if (s != XST_SUCCESS) return XST_FAILURE;
 
-    s = XIntc_Initialize(&intc, XPAR_XINTC_0_BASEADDR);
-    if (s != XST_SUCCESS) return XST_FAILURE;
-
-    s = XIntc_Connect(&intc, XPAR_FABRIC_XUARTLITE_1_INTR, (XInterruptHandler)XUartLite_InterruptHandler, (void *)&uart);
-    if (s != XST_SUCCESS) return XST_FAILURE;
-
-    s = XIntc_Start(&intc, XIN_REAL_MODE);
-    if (s != XST_SUCCESS) return XST_FAILURE;
-
-    XIntc_Enable(&intc, XPAR_FABRIC_XUARTLITE_1_INTR);
+    interrupt_register(XPAR_FABRIC_XUARTLITE_1_INTR, (XInterruptHandler)XUartLite_InterruptHandler, (void *)&uart);
+    interrupt_enable(XPAR_FABRIC_XUARTLITE_1_INTR);
 
     XUartLite_SetRecvHandler(&uart, recv_handler, &uart);
     XUartLite_SetSendHandler(&uart, send_handler, &uart);
     XUartLite_EnableInterrupt(&uart);
-
-    Xil_ExceptionInit();
-    Xil_ExceptionRegisterHandler(XIL_EXCEPTION_ID_INT, (Xil_ExceptionHandler)XIntc_InterruptHandler, &intc);
-    Xil_ExceptionEnable();
 
     XUartLite_Recv(&uart, &rx_byte, 1);
     return XST_SUCCESS;

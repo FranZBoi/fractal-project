@@ -19,10 +19,12 @@
 #define IM_MIN_DEFAULT ((int32_t)(-1.5 * SCALE))
 #define IM_MAX_DEFAULT ((int32_t)( 1.5 * SCALE))
 
+typedef int32_t (*fractal_function)(int32_t cx, int32_t cy, uint32_t iter);
+
 extern volatile int render_abort;
 
-int mandelbrot_iter(int32_t cx, int32_t cy);
-uint32_t mandelbrot_color(int iter);
-void mandelbrot_render(int32_t re_min, int32_t re_max, int32_t im_min, int32_t im_max);
+int mandelbrot_fractal(int32_t cx, int32_t cy, int iter);
+uint32_t mandelbrot_color(int value, int iter);
+void mandelbrot_render(int32_t re_min, int32_t re_max, int32_t im_min, int32_t im_max, fractal_function function);
 
 #endif // _MANDELBROT_H_
