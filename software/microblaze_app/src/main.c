@@ -1,65 +1,125 @@
 #include "xparameters.h"
-/*#include "xuartlite.h"
-#include "xstatus.h"
-#include "xil_printf.h"*/
 #include <stdint.h>
-#include "xil_io.h"
-#include "fractal_pixels.h"
-/*
-static void uart_putc(XUartLite *Uart, u8 c) {
-    while (XUartLite_Send(Uart, &c, 1) != 1) {
-    }
+#include "xil_exception.h"
+#include "xil_printf.h"
+#include "xintc.h"
+#include "xstatus.h"
+#include "fractal.h"
+#include "timer.h"
 
-    while (XUartLite_IsSending(Uart)) {
-    }
+#define FRACTAL_INTERRUPT_ID 2
+
+static XIntc Intc;
+static fractal_t fractal;
+static timer_t timer;
+
+static volatile int frac_done = 0;
+static volatile uint32_t frac_status = 0;
+static volatile uint32_t frac_result = 0;
+static volatile uint32_t frac_start = 0;
+static volatile uint32_t frac_stop = 0;
+
+static void fractalIsr(void *CallbackRef) {
+    fractal_t *instance = (fractal_t *)CallbackRef;
+
+    frac_stop = timer_getTicks(&timer);
+    frac_status = fractal_getStatus(instance);
+    frac_result = fractal_getResult(instance);
+
+    fractal_clearDone(instance);
+
+    frac_done = 1;
 }
 
-static void uart_puts(XUartLite *Uart, const char *s) {
-    while (*s) {
-        uart_putc(Uart, (u8)*s);
-        s++;
-    }
-}
-
-static u8 uart_getc(XUartLite *Uart) {
-    u8 c;
-
-    while (XUartLite_Recv(Uart, &c, 1) != 1) {
+static int SetupInterruptSystem(void) {
+    int status = XIntc_Initialize(&Intc, XPAR_XINTC_0_BASEADDR);
+    if (status != XST_SUCCESS) {
+        return status;
     }
 
-    return c;
+    status = XIntc_Connect(&Intc, FRACTAL_INTERRUPT_ID, (XInterruptHandler)fractalIsr, &fractal);
+    if (status != XST_SUCCESS) {
+        return status;
+    }
+
+    status = XIntc_Start(&Intc, XIN_REAL_MODE);
+    if (status != XST_SUCCESS) {
+        return status;
+    }
+
+    XIntc_Enable(&Intc, FRACTAL_INTERRUPT_ID);
+
+    Xil_ExceptionInit();
+    Xil_ExceptionRegisterHandler(XIL_EXCEPTION_ID_INT, (Xil_ExceptionHandler)XIntc_InterruptHandler, &Intc);
+    Xil_ExceptionEnable();
+
+    return XST_SUCCESS;
 }
-*/
-#define VGA_WIDTH 640
-#define VGA_HEIGHT 480
+
+static int run_fractal_measurement(int32_t x, int32_t y, uint32_t iter, uint32_t *result, uint32_t *status_reg, uint32_t *elapsed_ticks, uint64_t *elapsed_us) {
+    frac_done = 0;
+    frac_status = 0;
+    frac_result = 0;
+    frac_start = 0;
+    frac_stop = 0;
+
+    fractal_setInput(&fractal, x, y, iter);
+
+    frac_start = timer_getTicks(&timer);
+    fractal_start(&fractal, 1);
+
+    while (!frac_done) {
+        ;
+    }
+
+    if (result != NULL) {
+        *result = frac_result;
+    }
+    if (status_reg != NULL) {
+        *status_reg = frac_status;
+    }
+    if (elapsed_ticks != NULL) {
+        *elapsed_ticks = timer_elapsedTicks(frac_start, frac_stop);
+    }
+    if ((elapsed_us != NULL) && (elapsed_ticks != NULL)) {
+        *elapsed_us = timer_ticksToUs(&timer, *elapsed_ticks);
+    }
+
+    return XST_SUCCESS;
+}
 
 int main(void) {
-    /*xil_printf("\r\nPrintf OK\r\n");
-    XUartLite Uart;
-    int Status;
-    u8 c;
+    uint32_t result;
+    uint32_t status_reg;
+    uint32_t elapsed_ticks;
+    uint64_t elapsed_us;
 
-    Status = XUartLite_Initialize(&Uart, XPAR_XUARTLITE_1_BASEADDR);
-    if (Status != XST_SUCCESS) {
-        return XST_FAILURE;
-    }*/
+    fractal_init(&fractal, XPAR_FRACTAL_COPROCESSOR_0_BASEADDR);
 
-    for (uint32_t y = 0; y < FRACTAL_H; y++) {
-        for (uint32_t x = 0; x < FRACTAL_W; x++) {
-            Xil_Out32(XPAR_VGA_CONTROLLER_0_BASEADDR + ((y * VGA_WIDTH + x) * 4), fractal_pixels[y][x]);
-        }
+    int status = timer_init(&timer, XPAR_XTMRCTR_0_BASEADDR, XPAR_XTMRCTR_0_CLOCK_FREQUENCY, 0);
+    if (status != XST_SUCCESS) {
+        xil_printf("Timer setup failed: %d\n", status);
+        return -1;
     }
-/*
-    uart_puts(&Uart, "\r\nTesting UARTLite\r\n");
-    uart_puts(&Uart, "Waiting chars..\r\n");
+
+    status = SetupInterruptSystem();
+    if (status != XST_SUCCESS) {
+        xil_printf("Interrupt setup failed: %d\n", status);
+        return -1;
+    }
+
+    status = run_fractal_measurement(294158067, -162503029, 10000, &result, &status_reg, &elapsed_ticks, &elapsed_us);
+    if (status != XST_SUCCESS) {
+        xil_printf("fractal run failed: %d\n", status);
+        return -1;
+    }
+
+    xil_printf("IRQ received\n");
+    xil_printf("status      : 0x%08lx\n", (unsigned long)status_reg);
+    xil_printf("result      : %lu\n", (unsigned long)result);
+    xil_printf("Elapsed tick: %lu\n", (unsigned long)elapsed_ticks);
+    xil_printf("Elapsed us  : %llu\n", elapsed_us);
 
     while (1) {
-        c = uart_getc(&Uart);
-        uart_puts(&Uart, "Received: ");
-        uart_putc(&Uart, c);
-        uart_puts(&Uart, "\r\n");
     }
-*/
-    while (1) { ; }
-    return XST_SUCCESS;
 }

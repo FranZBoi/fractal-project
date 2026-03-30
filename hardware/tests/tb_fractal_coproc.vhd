@@ -10,37 +10,48 @@ entity tb_fractal_coproc is
 end tb_fractal_coproc;
 
 architecture tb of tb_fractal_coproc is
+    constant Q_FRAC: integer := 28;
+    constant DATA_WIDTH: integer := 32;
+    constant EXTENDED_WIDTH: integer := 64;
 
-    --constant C_DATA_WIDTH  : integer := 32;
-    --constant C_ADDR_WIDTH  : integer := 4;
     constant CLK_PERIOD    : time := 10 ns;
     
     signal clk_i    : std_logic := '0';
     signal resetn   : std_logic := '0';
 
-    signal x_i      : std_logic_vector(31 downto 0); -- 32 bits ok ?
-    signal y_i      : std_logic_vector(31 downto 0);
-    signal iter_i   : std_logic_vector(15 downto 0); -- 16 bits ok ?
-    signal result   : std_logic_vector(15 downto 0);
+    signal x_i      : std_logic_vector(DATA_WIDTH-1 downto 0);
+    signal y_i      : std_logic_vector(DATA_WIDTH-1 downto 0);
+    signal iter_i   : std_logic_vector(DATA_WIDTH-1 downto 0);
+    signal result   : std_logic_vector(DATA_WIDTH-1 downto 0);
     
     signal start_i  : std_logic := '0';
     signal done_o   : std_logic;
     
-    component fractal_coprocessor
+    component fractal_calc
+        generic (
+            Q_FRAC: integer := 29;
+            DATA_WIDTH: integer := 32;
+            EXTENDED_WIDTH: integer := 64
+        );
         port (
             clk_i   : in  std_logic;
             resetn  : in  std_logic;
-            x_i     : in  std_logic_vector(31 downto 0);
-            y_i     : in  std_logic_vector(31 downto 0);
-            iter_i  : in  std_logic_vector(15 downto 0);
+            x_i     : in  std_logic_vector(DATA_WIDTH-1 downto 0);
+            y_i     : in  std_logic_vector(DATA_WIDTH-1 downto 0);
+            iter_i  : in  std_logic_vector(DATA_WIDTH-1 downto 0);
             start_i : in  std_logic;
             done_o  : out std_logic;
-            result  : out std_logic_vector(15 downto 0)
+            result  : out std_logic_vector(DATA_WIDTH-1 downto 0)
         );
     end component;
     
 begin
-    dut : fractal_coprocessor
+    dut : fractal_calc
+        generic map (
+            Q_FRAC => Q_FRAC,
+            DATA_WIDTH => DATA_WIDTH,
+            EXTENDED_WIDTH => EXTENDED_WIDTH
+        )
         port map (
             clk_i   => clk_i,
             resetn  => resetn,
@@ -78,28 +89,28 @@ begin
         while not endfile(fd) loop
             readline(fd, ligne);
 
-            -- Ignorer commentaires et lignes vides
+            -- Ignore empty lines and comments
             next when ligne'length = 0;
             next when ligne(ligne'left) = '#';
 
-            -- Parser les 4 champs séparés par des virgules
-            read(ligne, v_x);    read(ligne, v_char);  -- consomme ','
+            -- Parse CSV: x, y, iter, result
+            read(ligne, v_x);    read(ligne, v_char);
             read(ligne, v_y);    read(ligne, v_char);
             read(ligne, v_iter); read(ligne, v_char);
             read(ligne, v_res);
 
-            -- Appliquer les entrées au DUT
-            x_i     <= std_logic_vector(to_signed(v_x,    32));
-            y_i     <= std_logic_vector(to_signed(v_y,    32));
-            iter_i  <= std_logic_vector(to_unsigned(v_iter, 16));
+            -- Write values to DUT
+            x_i <= std_logic_vector(to_signed(v_x, DATA_WIDTH));
+            y_i <= std_logic_vector(to_signed(v_y, DATA_WIDTH));
+            iter_i <= std_logic_vector(to_unsigned(v_iter, DATA_WIDTH));
             start_i <= '1';
             wait for CLK_PERIOD;
             start_i <= '0';
 
-            -- Attendre fin de calcul
+            -- Wait done
             wait until rising_edge(clk_i) and done_o = '1';
 
-            -- Comparer résultat
+            -- Check result
             if to_integer(unsigned(result)) = v_res then
                 report "[PASS] x=" & integer'image(v_x)
                      & " y=" & integer'image(v_y)
@@ -122,7 +133,7 @@ begin
 
         file_close(fd);
 
-        report "=== FIN === PASS=" & integer'image(pass)
+        report "=== FINISHED === PASS=" & integer'image(pass)
              & "  FAIL=" & integer'image(fail)
         severity note;
 
