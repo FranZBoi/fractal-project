@@ -6,6 +6,7 @@
 #include "interruption.h"
 #include "timer.h"
 #include "fractal.h"
+#include "view_presets.h"
 
 static fractal_t fractal;
 static timer_t timer;
@@ -99,7 +100,7 @@ int main(void) {
     }
     
     fractal_init(&fractal, XPAR_FRACTAL_COPROCESSOR_0_BASEADDR);
-    current_function = frac_c;
+    current_function = frac_coproc;
 
     status = timer_init(&timer, XPAR_XTMRCTR_0_BASEADDR, XPAR_XTMRCTR_0_CLOCK_FREQUENCY, 0);
     if (status != XST_SUCCESS) {
@@ -141,21 +142,24 @@ int main(void) {
         uart_flush();
         uart_reset_abort();
 
+        int32_t re_step = (int32_t)(((int64_t)(re_max - re_min) ) / MOVE_RATIO_DEN);
+        int32_t im_step = (int32_t)(((int64_t)(im_max - im_min) ) / MOVE_RATIO_DEN);
+
         switch (key) {
             case KEY_LEFT:
-                re_min -= MOVE_STEP; re_max -= MOVE_STEP;
+                re_min -= re_step; re_max -= re_step;
                 uart_puts("< Gauche\r\n");
                 break;
             case KEY_RIGHT:
-                re_min += MOVE_STEP; re_max += MOVE_STEP;
+                re_min += re_step; re_max += re_step;
                 uart_puts("> Droite\r\n");
                 break;
             case KEY_UP:
-                im_min += MOVE_STEP; im_max += MOVE_STEP;
+                im_min += im_step; im_max += im_step;
                 uart_puts("^ Haut\r\n");
                 break;
             case KEY_DOWN:
-                im_min -= MOVE_STEP; im_max -= MOVE_STEP;
+                im_min -= im_step; im_max -= im_step;
                 uart_puts("v Bas\r\n");
                 break;
             case KEY_ZOOM_IN: // x0.8 sur chaque demi-plage
@@ -182,6 +186,42 @@ int main(void) {
                     current_function = frac_c;
                 uart_puts("Fractal C function\r\n");
                 }
+                break;
+            case '1':
+                apply_view_preset(0, &re_min, &re_max, &im_min, &im_max);
+                uart_puts("Preset 1\r\n");
+                break;
+            case '2':
+                apply_view_preset(1, &re_min, &re_max, &im_min, &im_max);
+                uart_puts("Preset 2\r\n");
+                break;
+            case '3':
+                apply_view_preset(2, &re_min, &re_max, &im_min, &im_max);
+                uart_puts("Preset 3\r\n");
+                break;
+            case '4':
+                apply_view_preset(3, &re_min, &re_max, &im_min, &im_max);
+                uart_puts("Preset 4\r\n");
+                break;
+            case '5':
+                apply_view_preset(4, &re_min, &re_max, &im_min, &im_max);
+                uart_puts("Preset 5\r\n");
+                break;
+            case '6':
+                apply_view_preset(5, &re_min, &re_max, &im_min, &im_max);
+                uart_puts("Preset 6\r\n");
+                break;
+            case '7':
+                apply_view_preset(6, &re_min, &re_max, &im_min, &im_max);
+                uart_puts("Preset 7\r\n");
+                break;
+            case '8':
+                apply_view_preset(7, &re_min, &re_max, &im_min, &im_max);
+                uart_puts("Preset 8\r\n");
+                break;
+            case '9':
+                apply_view_preset(8, &re_min, &re_max, &im_min, &im_max);
+                uart_puts("Preset 9\r\n");
                 break;
         }
     }
