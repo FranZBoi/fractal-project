@@ -22,6 +22,7 @@
 #define KEY_VIEW_7 '7'
 #define KEY_VIEW_8 '8'
 #define KEY_VIEW_9 '9'
+#define KEY_PRINT 'p'
 
 extern volatile int render_abort;
 

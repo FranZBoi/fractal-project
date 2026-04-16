@@ -27,6 +27,7 @@ static void recv_handler(void *ref, unsigned int byte_count) {
         rx_byte == KEY_ZOOM_OUT ||
         rx_byte == KEY_RESET ||
         rx_byte == KEY_FUNCTION ||
+        rx_byte == KEY_PRINT ||
         (rx_byte >= '1' && rx_byte <= '9'))
         render_abort = 1;
 
@@ -88,7 +89,7 @@ u8 uart_wait_key(void) {
 
         if (c == KEY_ZOOM_IN || c == KEY_ZOOM_OUT ||
             c == KEY_RESET   || c == KEY_FUNCTION ||
-            (c >= '1' && c <= '9'))
+            c == KEY_PRINT   || (c >= '1' && c <= '9'))
             return (u8)c;
     }
 }
