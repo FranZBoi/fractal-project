@@ -24,6 +24,6 @@
 void mandelbrot_init(timer_t *c_timer);
 int mandelbrot_fractal(int32_t cx, int32_t cy, int iter);
 uint32_t mandelbrot_color(int value, int iter);
-void mandelbrot_render(int32_t re_min, int32_t re_max, int32_t im_min, int32_t im_max);
+void mandelbrot_render(int32_t re_min, int32_t re_max, int32_t im_min, int32_t im_max, int *render_abort);
 
 #endif /* MANDELBROT_H */

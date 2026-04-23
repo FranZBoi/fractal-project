@@ -75,7 +75,7 @@ void mandelbrot_init(timer_t *c_timer) {
     timer = c_timer;
 }
 
-void mandelbrot_render(int32_t re_min, int32_t re_max, int32_t im_min, int32_t im_max) {
+void mandelbrot_render(int32_t re_min, int32_t re_max, int32_t im_min, int32_t im_max, int *render_abort) {
     int32_t xstep = (int32_t)(((int64_t)re_max - re_min) / (W - 1));
     int32_t ystep = (int32_t)(((int64_t)im_max - im_min) / (H - 1));
 
@@ -97,9 +97,17 @@ void mandelbrot_render(int32_t re_min, int32_t re_max, int32_t im_min, int32_t i
         int32_t cy = im_min + row * ystep;
 
         for (int col = 0; col < W; ++col) {
+            if (*render_abort) {
+                break;
+            }
+
             int32_t cx = re_min + col * xstep;
             uint32_t pixel_index = (uint32_t)row * W + (uint32_t)col;
             fractal_irq_submit(cx, cy, ITER_MAX, pixel_index);
+        }
+
+        if (*render_abort) {
+            break;
         }
     }
     t_submit_1 = timer_getTicks(timer);
