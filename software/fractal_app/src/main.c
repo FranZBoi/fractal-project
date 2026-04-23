@@ -9,11 +9,11 @@
 #include "fractal_irq.h"
 #include "view_presets.h"
 
-#define NUM_FRACTAL 1
+#define NUM_FRACTAL 10
 
 static UINTPTR fractal_bases[NUM_FRACTAL] = {
     XPAR_FRACTAL_COPROCESSOR_0_BASEADDR,
-    /*XPAR_FRACTAL_COPROCESSOR_1_BASEADDR,
+    XPAR_FRACTAL_COPROCESSOR_1_BASEADDR,
     XPAR_FRACTAL_COPROCESSOR_2_BASEADDR,
     XPAR_FRACTAL_COPROCESSOR_3_BASEADDR,
     XPAR_FRACTAL_COPROCESSOR_4_BASEADDR,
@@ -21,12 +21,12 @@ static UINTPTR fractal_bases[NUM_FRACTAL] = {
     XPAR_FRACTAL_COPROCESSOR_6_BASEADDR,
     XPAR_FRACTAL_COPROCESSOR_7_BASEADDR,
     XPAR_FRACTAL_COPROCESSOR_8_BASEADDR,
-    XPAR_FRACTAL_COPROCESSOR_9_BASEADDR*/
+    XPAR_FRACTAL_COPROCESSOR_9_BASEADDR
 };
 
 static uint16_t fractal_irqs[NUM_FRACTAL] = {
     FRACTAL_0_INTERRUPT_ID,
-    /*FRACTAL_1_INTERRUPT_ID,
+    FRACTAL_1_INTERRUPT_ID,
     FRACTAL_2_INTERRUPT_ID,
     FRACTAL_3_INTERRUPT_ID,
     FRACTAL_4_INTERRUPT_ID,
@@ -34,7 +34,7 @@ static uint16_t fractal_irqs[NUM_FRACTAL] = {
     FRACTAL_6_INTERRUPT_ID,
     FRACTAL_7_INTERRUPT_ID,
     FRACTAL_8_INTERRUPT_ID,
-    FRACTAL_9_INTERRUPT_ID*/
+    FRACTAL_9_INTERRUPT_ID
 };
 
 static timer_t timer;
@@ -108,6 +108,7 @@ int main(void) {
 
         mandelbrot_render(re_min, re_max, im_min, im_max, &render_abort);
         fractal_trace_print(&g_fractal_trace, &timer);
+        timer_reset(&timer);
 
         if (!render_abort) {
             uart_puts("OK - en attente d'une touche\r\n");

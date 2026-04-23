@@ -28,19 +28,39 @@ typedef struct {
 } fractal_job_t;
 
 typedef struct {
+    uint32_t isr_count;
+
+    uint32_t isr_total_ticks;
+    uint32_t isr_max_ticks;
+
+    uint32_t read_total_ticks;
+    uint32_t read_max_ticks;
+
+    uint32_t color_total_ticks;
+    uint32_t color_max_ticks;
+
+    uint32_t write_total_ticks;
+    uint32_t write_max_ticks;
+} fractal_slot_trace_t;
+
+typedef struct {
     fractal_t hw;
     uint16_t irq_id;
     uint8_t busy;
     fractal_job_t job;
+    fractal_slot_trace_t trace;
 } fractal_slot_t;
 
 typedef struct {
     uint32_t frame_ticks;
     uint32_t submit_ticks;
+    uint32_t submit_row_worst;
     uint32_t wait_ticks;
-    uint32_t isr_total_ticks;
-    uint32_t isr_max_ticks;
-    uint32_t isr_count;
+
+    uint32_t sched_total_ticks;
+    uint32_t sched_max_ticks;
+    uint32_t sched_count;
+    uint32_t sched_spin_count;
 } fractal_trace_t;
 
 int fractal_irq_init(const UINTPTR *bases, const uint16_t *irq_ids, uint32_t count, UINTPTR vram_base, timer_t *timer);
@@ -55,4 +75,4 @@ void fractal_trace_print(const fractal_trace_t *trace, timer_t *timer);
 
 extern fractal_trace_t g_fractal_trace;
 
-#endif /* FRACTAL_IRQ_H */
+#endif
