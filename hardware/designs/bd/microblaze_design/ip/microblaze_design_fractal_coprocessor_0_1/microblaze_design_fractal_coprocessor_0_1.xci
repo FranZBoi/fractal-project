@@ -4,7 +4,7 @@
     "xci_name": "microblaze_design_fractal_coprocessor_0_1",
     "cell_name": "fractal_coprocessor_0",
     "component_reference": "xilinx.com:user:fractal_coprocessor:1.0",
-    "ip_revision": "4",
+    "ip_revision": "5",
     "gen_directory": ".",
     "parameters": {
       "component_parameters": {
@@ -14,14 +14,14 @@
         "C_S00_AXI_HIGHADDR": [ { "value": "0x00000000", "resolve_type": "user", "format": "bitString", "enabled": false, "usage": "all" } ],
         "Component_Name": [ { "value": "microblaze_design_fractal_coprocessor_0_1", "resolve_type": "user", "usage": "all" } ],
         "AXI_INTERN_ADDR_WIDTH": [ { "value": "5", "resolve_type": "user", "format": "long", "usage": "all" } ],
-        "CALC_Q_FRAC": [ { "value": "28", "value_src": "user", "resolve_type": "user", "format": "long", "usage": "all" } ],
+        "CALC_Q_FRAC": [ { "value": "29", "value_src": "user", "resolve_type": "user", "format": "long", "usage": "all" } ],
         "CALC_EXTENDED_WIDTH": [ { "value": "64", "resolve_type": "user", "format": "long", "usage": "all" } ]
       },
       "model_parameters": {
         "C_S00_AXI_DATA_WIDTH": [ { "value": "32", "resolve_type": "generated", "format": "long", "usage": "all" } ],
         "C_S00_AXI_ADDR_WIDTH": [ { "value": "32", "resolve_type": "generated", "format": "long", "usage": "all" } ],
         "AXI_INTERN_ADDR_WIDTH": [ { "value": "5", "resolve_type": "generated", "format": "long", "usage": "all" } ],
-        "CALC_Q_FRAC": [ { "value": "28", "resolve_type": "generated", "format": "long", "usage": "all" } ],
+        "CALC_Q_FRAC": [ { "value": "29", "resolve_type": "generated", "format": "long", "usage": "all" } ],
         "CALC_EXTENDED_WIDTH": [ { "value": "64", "resolve_type": "generated", "format": "long", "usage": "all" } ]
       },
       "project_parameters": {
@@ -39,7 +39,7 @@
       },
       "runtime_parameters": {
         "IPCONTEXT": [ { "value": "IP_Integrator" } ],
-        "IPREVISION": [ { "value": "4" } ],
+        "IPREVISION": [ { "value": "5" } ],
         "MANAGED": [ { "value": "TRUE" } ],
         "OUTPUTDIR": [ { "value": "." } ],
         "SELECTEDSIMMODEL": [ { "value": "" } ],

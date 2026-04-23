@@ -2,7 +2,7 @@
 #define UART_H
 
 #include <stdint.h>
-#include "xuartlite.h"  /* pour le type u8 */
+#include "xuartlite.h"
 
 // Codes ANSI des flèches (3ème octet après ESC + '[')
 #define KEY_UP 'A'

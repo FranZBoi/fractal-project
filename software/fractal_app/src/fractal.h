@@ -1,45 +1,53 @@
-#ifndef FRACTAL_COPROCESSOR_H
-#define FRACTAL_COPROCESSOR_H
+#ifndef FRACTAL_H
+#define FRACTAL_H
 
 #include "xil_io.h"
 #include "xil_types.h"
 #include <stdint.h>
 
-#define FRACTAL_INTERRUPT_ID 2
-
 typedef struct {
-    UINTPTR baseAddress;
+    UINTPTR base;
 } fractal_t;
 
 // Register offsets
-#define FRACTAL_COPROCESSOR_X_OFFSET 0x00
-#define FRACTAL_COPROCESSOR_Y_OFFSET 0x04
-#define FRACTAL_COPROCESSOR_ITER_OFFSET 0x08
-#define FRACTAL_COPROCESSOR_RESULT_OFFSET 0x0C
-#define FRACTAL_COPROCESSOR_STATUS_OFFSET 0x10
-#define FRACTAL_COPROCESSOR_COMMAND_OFFSET 0x14
+#define FRACTAL_X_OFFSET       0x00u
+#define FRACTAL_Y_OFFSET       0x04u
+#define FRACTAL_ITER_OFFSET    0x08u
+#define FRACTAL_RESULT_OFFSET  0x0Cu
+#define FRACTAL_STATUS_OFFSET  0x10u
+#define FRACTAL_CMD_OFFSET     0x14u
 
-// STATUS register bits
-#define FRACTAL_STATUS_BUSY_MASK 0x01
-#define FRACTAL_STATUS_DONE_MASK 0x02
-#define FRACTAL_STATUS_IRQ_PENDING_MASK 0x04
-#define FRACTAL_STATUS_IRQ_ENABLE_MASK 0x08
+// STATUS bits
+#define FRACTAL_STATUS_BUSY        0x01u
+#define FRACTAL_STATUS_DONE        0x02u
+#define FRACTAL_STATUS_IRQ_PENDING 0x04u
+#define FRACTAL_STATUS_IRQ_ENABLE  0x08u
 
-// COMMAND register bits
-#define FRACTAL_COMMAND_START_MASK 0x01
-#define FRACTAL_COMMAND_IRQ_ENABLE_MASK 0x02
-#define FRACTAL_COMMAND_CLEAR_DONE_MASK 0x04
+// COMMAND bits
+#define FRACTAL_CMD_START       0x01u
+#define FRACTAL_CMD_IRQ_ENABLE  0x02u
+#define FRACTAL_CMD_CLEAR_DONE  0x04u
 
-void fractal_init(fractal_t *instance, UINTPTR baseAddress);
-void fractal_writeReg(fractal_t *instance, uint32_t offset, uint32_t value);
-uint32_t fractal_readReg(fractal_t *instance, uint32_t offset);
-void fractal_setInput(fractal_t *instance, int32_t x, int32_t y, uint32_t iter);
-void fractal_start(fractal_t *instance, int enableIrq);
-void fractal_clearDone(fractal_t *instance);
-uint32_t fractal_getStatus(fractal_t *instance);
-uint32_t fractal_getResult(fractal_t *instance);
-int fractal_isBusy(fractal_t *instance);
-int fractal_isDone(fractal_t *instance);
-int fractal_isIrqPending(fractal_t *instance);
+static inline void fractal_init(fractal_t *f, UINTPTR base) {
+    f->base = base;
+}
 
-#endif /* FRACTAL_COPROCESSOR_H */
+static inline void fractal_set_input(fractal_t *f, int32_t x, int32_t y, uint32_t iter) {
+    Xil_Out32(f->base + FRACTAL_X_OFFSET, (uint32_t)x);
+    Xil_Out32(f->base + FRACTAL_Y_OFFSET, (uint32_t)y);
+    Xil_Out32(f->base + FRACTAL_ITER_OFFSET, iter);
+}
+
+static inline void fractal_start(fractal_t *f) {
+    Xil_Out32(f->base + FRACTAL_CMD_OFFSET, FRACTAL_CMD_START | FRACTAL_CMD_IRQ_ENABLE);
+}
+
+static inline uint32_t fractal_result(const fractal_t *f) {
+    return Xil_In32(f->base + FRACTAL_RESULT_OFFSET);
+}
+
+static inline void fractal_ack(fractal_t *f) {
+    Xil_Out32(f->base + FRACTAL_CMD_OFFSET, FRACTAL_CMD_CLEAR_DONE | FRACTAL_CMD_IRQ_ENABLE);
+}
+
+#endif /* FRACTAL_H */

@@ -354,7 +354,7 @@
         <spirit:parameters>
           <spirit:parameter>
             <spirit:name>viewChecksum</spirit:name>
-            <spirit:value>1ac05e33</spirit:value>
+            <spirit:value>cf51b8df</spirit:value>
           </spirit:parameter>
         </spirit:parameters>
       </spirit:view>
@@ -951,17 +951,17 @@
         <xilinx:taxonomy>/Embedded_Processing/Processor</xilinx:taxonomy>
       </xilinx:taxonomies>
       <xilinx:displayName>fractal_coprocessor_v1.0</xilinx:displayName>
-      <xilinx:coreRevision>4</xilinx:coreRevision>
+      <xilinx:coreRevision>5</xilinx:coreRevision>
       <xilinx:upgrades>
         <xilinx:canUpgradeFrom>xilinx.com:user:fractal_coprocessor:1.0</xilinx:canUpgradeFrom>
       </xilinx:upgrades>
-      <xilinx:coreCreationDateTime>2026-03-30T13:53:45Z</xilinx:coreCreationDateTime>
+      <xilinx:coreCreationDateTime>2026-04-02T13:05:52Z</xilinx:coreCreationDateTime>
     </xilinx:coreExtensions>
     <xilinx:packagingInfo>
       <xilinx:xilinxVersion>2024.2</xilinx:xilinxVersion>
       <xilinx:checksum xilinx:scope="busInterfaces" xilinx:value="fe74d4dc"/>
       <xilinx:checksum xilinx:scope="memoryMaps" xilinx:value="13aa6a3b"/>
-      <xilinx:checksum xilinx:scope="fileGroups" xilinx:value="eb2b7312"/>
+      <xilinx:checksum xilinx:scope="fileGroups" xilinx:value="c4d1543a"/>
       <xilinx:checksum xilinx:scope="ports" xilinx:value="57c65e7f"/>
       <xilinx:checksum xilinx:scope="hdlParameters" xilinx:value="0db72b9c"/>
       <xilinx:checksum xilinx:scope="parameters" xilinx:value="169d3329"/>

@@ -27,12 +27,11 @@ set(USER_UNDEFINED_SYMBOLS
 set(USER_INCLUDE_DIRECTORIES
 )
 set(USER_COMPILE_SOURCES
-"fractal.c"
+"interruption.c"
 "main.c"
 "mandelbrot.c"
-"timer.c"
 "uart.c"
-"interruption.c"
+"fractal_irq.c"
 )
 
 # -----------------------------------------

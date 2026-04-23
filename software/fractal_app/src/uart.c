@@ -95,11 +95,11 @@ u8 uart_wait_key(void) {
 int uart_init(void) {
     int s;
 
-    s = XUartLite_Initialize(&uart, XPAR_XUARTLITE_1_BASEADDR);
+    s = XUartLite_Initialize(&uart, XPAR_XUARTLITE_0_BASEADDR);
     if (s != XST_SUCCESS) return XST_FAILURE;
 
-    interrupt_register(XPAR_FABRIC_XUARTLITE_1_INTR, (XInterruptHandler)XUartLite_InterruptHandler, (void *)&uart);
-    interrupt_enable(XPAR_FABRIC_XUARTLITE_1_INTR);
+    interrupt_register(XPAR_FABRIC_XUARTLITE_0_INTR, (XInterruptHandler)XUartLite_InterruptHandler, (void *)&uart);
+    interrupt_enable(XPAR_FABRIC_XUARTLITE_0_INTR);
 
     XUartLite_SetRecvHandler(&uart, recv_handler, &uart);
     XUartLite_SetSendHandler(&uart, send_handler, &uart);

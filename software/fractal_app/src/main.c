@@ -6,32 +6,37 @@
 #include "interruption.h"
 #include "timer.h"
 #include "fractal.h"
+#include "fractal_irq.h"
 
-static fractal_t fractal;
+#define NUM_FRACTAL 10
+
+static UINTPTR fractal_bases[NUM_FRACTAL] = {
+    XPAR_FRACTAL_COPROCESSOR_0_BASEADDR,
+    XPAR_FRACTAL_COPROCESSOR_1_BASEADDR,
+    XPAR_FRACTAL_COPROCESSOR_2_BASEADDR,
+    XPAR_FRACTAL_COPROCESSOR_3_BASEADDR,
+    XPAR_FRACTAL_COPROCESSOR_4_BASEADDR,
+    XPAR_FRACTAL_COPROCESSOR_5_BASEADDR,
+    XPAR_FRACTAL_COPROCESSOR_6_BASEADDR,
+    XPAR_FRACTAL_COPROCESSOR_7_BASEADDR,
+    XPAR_FRACTAL_COPROCESSOR_8_BASEADDR,
+    XPAR_FRACTAL_COPROCESSOR_9_BASEADDR
+};
+
+static uint16_t fractal_irqs[NUM_FRACTAL] = {
+    FRACTAL_0_INTERRUPT_ID,
+    FRACTAL_1_INTERRUPT_ID,
+    FRACTAL_2_INTERRUPT_ID,
+    FRACTAL_3_INTERRUPT_ID,
+    FRACTAL_4_INTERRUPT_ID,
+    FRACTAL_5_INTERRUPT_ID,
+    FRACTAL_6_INTERRUPT_ID,
+    FRACTAL_7_INTERRUPT_ID,
+    FRACTAL_8_INTERRUPT_ID,
+    FRACTAL_9_INTERRUPT_ID
+};
+
 static timer_t timer;
-
-static volatile int frac_done = 0;
-static volatile uint32_t frac_stop = 0;
-static volatile uint32_t frac_result = 0;
-
-static uint32_t frame_start = 0;
-
-#define COUNTER_PRINT 10000
-static uint32_t counter = 0;
-static uint32_t sum_ticks = 0;
-
-static volatile fractal_function current_function;
-
-static void fractalIsr(void *CallbackRef) {
-    fractal_t *instance = (fractal_t *)CallbackRef;
-
-    frac_stop = timer_getTicks(&timer);
-    frac_result = fractal_getResult(instance);
-
-    fractal_clearDone(instance);
-
-    frac_done = 1;
-}
 
 static void apply_zoom(int32_t *min, int32_t *max, int num, int den) {
     int64_t center = ((int64_t)*min + *max) / 2;
@@ -39,53 +44,6 @@ static void apply_zoom(int32_t *min, int32_t *max, int num, int den) {
     half = half * num / den;
     *min = (int32_t)(center - half);
     *max = (int32_t)(center + half);
-}
-
-int32_t frac_c(int32_t cx, int32_t cy, uint32_t iter) {
-    
-    uint32_t start = timer_getTicks(&timer);
-
-    uint32_t result = mandelbrot_fractal(cx, cy, iter);
-    
-    uint32_t stop = timer_getTicks(&timer);
-
-    uint32_t elapsed_ticks = timer_elapsedTicks(start, stop);
-    sum_ticks += elapsed_ticks;
-    counter++;
-    if (counter >= COUNTER_PRINT) {
-        xil_printf("Fractal C Time average for %d pixels: %dus\n", COUNTER_PRINT, timer_ticksToUs(&timer, sum_ticks) / counter);
-        sum_ticks = 0;
-        counter = 0;
-    }
-    
-    return result;
-}
-
-int32_t frac_coproc(int32_t cx, int32_t cy, uint32_t iter) {
-    frac_done = 0;
-    frac_result = 0;
-    frac_stop = 0;
-
-    fractal_setInput(&fractal, cx, cy, iter);
-
-    uint32_t frac_start = timer_getTicks(&timer);
-    fractal_start(&fractal, 1);
-
-    while (!frac_done) {
-        ;
-    }
-
-    uint32_t result = frac_result;
-    uint32_t elapsed_ticks = timer_elapsedTicks(frac_start, frac_stop);
-    sum_ticks += elapsed_ticks;
-    counter++;
-    if (counter >= COUNTER_PRINT) {
-        xil_printf("Fractal CoProc Time average for %d pixels: %dus\n", COUNTER_PRINT, timer_ticksToUs(&timer, sum_ticks) / counter);
-        sum_ticks = 0;
-        counter = 0;
-    }
-    
-    return result;
 }
 
 int main(void) {
@@ -97,9 +55,6 @@ int main(void) {
     if (uart_init() != XST_SUCCESS) {
         return XST_FAILURE;
     }
-    
-    fractal_init(&fractal, XPAR_FRACTAL_COPROCESSOR_0_BASEADDR);
-    current_function = frac_c;
 
     status = timer_init(&timer, XPAR_XTMRCTR_0_BASEADDR, XPAR_XTMRCTR_0_CLOCK_FREQUENCY, 0);
     if (status != XST_SUCCESS) {
@@ -107,12 +62,12 @@ int main(void) {
         return -1;
     }
 
-    status = interrupt_register(FRACTAL_INTERRUPT_ID, (XInterruptHandler)fractalIsr, &fractal);
+    mandelbrot_init(&timer);
+
+    status = fractal_irq_init(fractal_bases, fractal_irqs, NUM_FRACTAL, XPAR_VGA_CONTROLLER_0_BASEADDR, &timer);
     if (status != XST_SUCCESS) {
         return status;
     }
-
-    interrupt_enable(FRACTAL_INTERRUPT_ID);
 
     int32_t re_min = RE_MIN_DEFAULT;
     int32_t re_max = RE_MAX_DEFAULT;
@@ -122,17 +77,13 @@ int main(void) {
     uart_puts("\r\nMandelbrot\r\n");
 
     while (1) {
-        timer_reset(&timer);
-        sum_ticks = 0;
-        counter = 0;
-        frame_start = timer_getTicks(&timer);
         xil_printf("Render started\n");
 
-        mandelbrot_render(re_min, re_max, im_min, im_max, current_function);
+
+        mandelbrot_render(re_min, re_max, im_min, im_max);
+        fractal_trace_print(&g_fractal_trace, &timer);
 
         if (!render_abort) {
-            uint32_t frame_stop = timer_getTicks(&timer);
-            xil_printf("Time for a full frame: %dus\n",  timer_ticksToUs(&timer, timer_elapsedTicks(frame_start, frame_stop)));
             uart_puts("OK - en attente d'une touche\r\n");
             while (!render_abort) { ; }
         }
@@ -173,15 +124,7 @@ int main(void) {
                 re_max = RE_MAX_DEFAULT;
                 im_min = IM_MIN_DEFAULT;
                 im_max = IM_MAX_DEFAULT;
-                uart_puts("R Reset\r\n"); break;
-            case KEY_FUNCTION:
-                if (current_function == frac_c) {
-                    current_function = frac_coproc;
-                uart_puts("Fractal Coproc function\r\n");
-                } else {
-                    current_function = frac_c;
-                uart_puts("Fractal C function\r\n");
-                }
+                uart_puts("R Reset\r\n");
                 break;
         }
     }
