@@ -13,6 +13,16 @@
 #define KEY_ZOOM_OUT '.'
 #define KEY_RESET 'r'
 #define KEY_FUNCTION 'f'
+#define KEY_VIEW_1 '1'
+#define KEY_VIEW_2 '2'
+#define KEY_VIEW_3 '3'
+#define KEY_VIEW_4 '4'
+#define KEY_VIEW_5 '5'
+#define KEY_VIEW_6 '6'
+#define KEY_VIEW_7 '7'
+#define KEY_VIEW_8 '8'
+#define KEY_VIEW_9 '9'
+#define KEY_PRINT 'p'
 
 extern volatile int render_abort;
 

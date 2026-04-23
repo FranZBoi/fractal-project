@@ -34,17 +34,41 @@ int mandelbrot_fractal(int32_t cx, int32_t cy, int iter) {
     return iter;
 }
 
-uint32_t mandelbrot_color(int value, int iter) {
-    if (value == iter) {
-        return 0x00000000u;
-    }
+static inline uint32_t vga_pack(uint8_t r, uint8_t g, uint8_t b) {
+    uint32_t rr = (r >> 4) & 0xF;
+    uint32_t gg = (g >> 4) & 0xF;
+    uint32_t bb = (b >> 4) & 0xF;
+    return (rr << 8) | (gg << 4) | bb;
+}
 
-    uint32_t t = (uint32_t)((value * 255) / iter);
-    uint8_t r = (uint8_t)t;
-    uint8_t g = (uint8_t)(t >> 1);
-    uint8_t b = (uint8_t)(255 - (t >> 1));
+static uint32_t lerp_pack(const uint8_t a[3], const uint8_t b[3], uint8_t t) {
+    uint8_t r = a[0] + (((int16_t)b[0] - a[0]) * t >> 8);
+    uint8_t g = a[1] + (((int16_t)b[1] - a[1]) * t >> 8);
+    uint8_t bb = a[2] + (((int16_t)b[2] - a[2]) * t >> 8);
+    return vga_pack(r, g, bb);
+}
 
-    return ((uint32_t)r << 16) | ((uint32_t)g << 8) | (uint32_t)b;
+#define PALETTE_LEN 6
+static const uint8_t keys[][3] = {
+    {180,  30,   0},
+    {255,  70,   0},
+    {255, 120,   0},
+    {255, 170,   0},
+    {255, 210,  80},
+    {255, 245, 180}
+};
+
+uint32_t mandelbrot_color(int value, int iter)
+{
+    if (value == iter)
+        return vga_pack(0, 0, 0);
+
+    uint32_t idx = (uint32_t)((value * 255) / iter);
+    uint32_t pos = idx * (PALETTE_LEN - 1);
+    uint32_t seg = pos / 256;
+    uint32_t local = pos % 256;
+
+    return lerp_pack(keys[seg], keys[seg + 1], (uint8_t)local);
 }
 
 void mandelbrot_init(timer_t *c_timer) {

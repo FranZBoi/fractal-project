@@ -38,12 +38,61 @@ static uint16_t fractal_irqs[NUM_FRACTAL] = {
 
 static timer_t timer;
 
-static void apply_zoom(int32_t *min, int32_t *max, int num, int den) {
-    int64_t center = ((int64_t)*min + *max) / 2;
-    int64_t half   = ((int64_t)*max - *min) / 2;
-    half = half * num / den;
-    *min = (int32_t)(center - half);
-    *max = (int32_t)(center + half);
+static volatile int frac_done = 0;
+static volatile uint32_t frac_stop = 0;
+static volatile uint32_t frac_result = 0;
+
+static uint32_t frame_start = 0;
+
+#define COUNTER_PRINT 10000
+static uint32_t counter = 0;
+static uint32_t sum_ticks = 0;
+
+static volatile fractal_function current_function;
+
+static void fractalIsr(void *CallbackRef) {
+    fractal_t *instance = (fractal_t *)CallbackRef;
+
+    frac_stop = timer_getTicks(&timer);
+    frac_result = fractal_getResult(instance);
+
+    fractal_clearDone(instance);
+
+    frac_done = 1;
+}
+
+static int apply_zoom(int32_t *re_min, int32_t *re_max, int32_t *im_min, int32_t *im_max, int num, int den) {
+    int64_t center_re = ((int64_t)*re_min + *re_max) / 2;
+    int64_t center_im = ((int64_t)*im_min + *im_max) / 2;
+    int64_t re_span   = (int64_t)*re_max - *re_min;
+
+    int64_t new_re_span = (re_span * num) / den;
+    int64_t new_im_span = (new_re_span * H) / W;
+
+    if (new_re_span < W || new_im_span < H) {
+        uart_puts("Precision Q29 max atteinte\r\n");
+        return 0;
+    }
+
+    int64_t re_half = new_re_span / 2;
+    int64_t im_half = new_im_span / 2;
+
+    int64_t new_re_min = center_re - re_half;
+    int64_t new_re_max = center_re + re_half;
+    int64_t new_im_min = center_im - im_half;
+    int64_t new_im_max = center_im + im_half;
+
+    if (new_re_min < INT32_MIN || new_re_max > INT32_MAX ||
+        new_im_min < INT32_MIN || new_im_max > INT32_MAX) {
+        uart_puts("Dézoom Q29 max atteint\r\n");
+        return 0;
+    }
+
+    *re_min = (int32_t)new_re_min;
+    *re_max = (int32_t)new_re_max;
+    *im_min = (int32_t)new_im_min;
+    *im_max = (int32_t)new_im_max;
+    return 1;
 }
 
 int main(void) {
@@ -92,32 +141,33 @@ int main(void) {
         uart_flush();
         uart_reset_abort();
 
+        int32_t re_step = (int32_t)(((int64_t)(re_max - re_min) ) / MOVE_RATIO_DEN);
+        int32_t im_step = (int32_t)(((int64_t)(im_max - im_min) ) / MOVE_RATIO_DEN);
+
         switch (key) {
             case KEY_LEFT:
-                re_min -= MOVE_STEP; re_max -= MOVE_STEP;
+                re_min -= re_step; re_max -= re_step;
                 uart_puts("< Gauche\r\n");
                 break;
             case KEY_RIGHT:
-                re_min += MOVE_STEP; re_max += MOVE_STEP;
+                re_min += re_step; re_max += re_step;
                 uart_puts("> Droite\r\n");
                 break;
             case KEY_UP:
-                im_min += MOVE_STEP; im_max += MOVE_STEP;
+                im_min -= im_step; im_max -= im_step;
                 uart_puts("^ Haut\r\n");
                 break;
             case KEY_DOWN:
-                im_min -= MOVE_STEP; im_max -= MOVE_STEP;
+                im_min += im_step; im_max += im_step;
                 uart_puts("v Bas\r\n");
                 break;
-            case KEY_ZOOM_IN: // x0.8 sur chaque demi-plage
-                apply_zoom(&re_min, &re_max, 4, 5);
-                apply_zoom(&im_min, &im_max, 4, 5);
-                uart_puts("+ Zoom in\r\n");
+            case KEY_ZOOM_IN:
+                if (apply_zoom(&re_min, &re_max, &im_min, &im_max, 4, 5))
+                    uart_puts("+ Zoom in\r\n");
                 break;
-            case KEY_ZOOM_OUT: // x1.25 sur chaque demi-plage
-                apply_zoom(&re_min, &re_max, 5, 4);
-                apply_zoom(&im_min, &im_max, 5, 4);
-                uart_puts("- Zoom out\r\n");
+            case KEY_ZOOM_OUT:
+                if (apply_zoom(&re_min, &re_max, &im_min, &im_max, 5, 4))
+                    uart_puts("- Zoom out\r\n");
                 break;
             case KEY_RESET:
                 re_min = RE_MIN_DEFAULT;
@@ -126,6 +176,52 @@ int main(void) {
                 im_max = IM_MAX_DEFAULT;
                 uart_puts("R Reset\r\n");
                 break;
+            case KEY_VIEW_1:
+                apply_view_preset(0, &re_min, &re_max, &im_min, &im_max);
+                uart_puts("Preset 1\r\n");
+                break;
+            case KEY_VIEW_2:
+                apply_view_preset(1, &re_min, &re_max, &im_min, &im_max);
+                uart_puts("Preset 2\r\n");
+                break;
+            case KEY_VIEW_3:
+                apply_view_preset(2, &re_min, &re_max, &im_min, &im_max);
+                uart_puts("Preset 3\r\n");
+                break;
+            case KEY_VIEW_4:
+                apply_view_preset(3, &re_min, &re_max, &im_min, &im_max);
+                uart_puts("Preset 4\r\n");
+                break;
+            case KEY_VIEW_5:
+                apply_view_preset(4, &re_min, &re_max, &im_min, &im_max);
+                uart_puts("Preset 5\r\n");
+                break;
+            case KEY_VIEW_6:
+                apply_view_preset(5, &re_min, &re_max, &im_min, &im_max);
+                uart_puts("Preset 6\r\n");
+                break;
+            case KEY_VIEW_7:
+                apply_view_preset(6, &re_min, &re_max, &im_min, &im_max);
+                uart_puts("Preset 7\r\n");
+                break;
+            case KEY_VIEW_8:
+                apply_view_preset(7, &re_min, &re_max, &im_min, &im_max);
+                uart_puts("Preset 8\r\n");
+                break;
+            case KEY_VIEW_9:
+                apply_view_preset(8, &re_min, &re_max, &im_min, &im_max);
+                uart_puts("Preset 9\r\n");
+                break;
+            case KEY_PRINT: {
+                int32_t center_re = (int32_t)(((int64_t)re_min + re_max) / 2);
+                int32_t center_im = (int32_t)(((int64_t)im_min + im_max) / 2);
+                int32_t re_span   = (int32_t)((int64_t)re_max - re_min);
+
+                xil_printf("\r\npreset brut Q29 :\r\n");
+                xil_printf("case preset: { %ld, %ld, %ld }\r\n",
+                        (long)center_re, (long)center_im, (long)re_span);
+                break;
+            }
         }
     }
     return XST_SUCCESS;

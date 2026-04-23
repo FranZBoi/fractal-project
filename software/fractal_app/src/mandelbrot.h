@@ -12,9 +12,9 @@
 #define SCALE (1LL << Q_FRAC)
 #define ESCAPE2_RAW (4LL << (2 * Q_FRAC))
 #define ROUND (1LL << (Q_FRAC - 1))
-#define ITER_MAX 1000
+#define ITER_MAX 500
 
-#define MOVE_STEP ((int32_t)(53687091))
+#define MOVE_RATIO_DEN 10  // dénominateur 1/10 = 10% de la plage
 
 #define RE_MIN_DEFAULT ((int32_t)(-2 * SCALE))
 #define RE_MAX_DEFAULT ((int32_t)( 2 * SCALE))

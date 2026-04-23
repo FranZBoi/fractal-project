@@ -19,14 +19,16 @@ static XUartLite uart;
 /* ---- ISR ---- */
 
 static void recv_handler(void *ref, unsigned int byte_count) {
-    (void)ref; 
+    (void)ref;
     (void)byte_count;
 
     if (rx_byte == 0x1B ||
         rx_byte == KEY_ZOOM_IN ||
         rx_byte == KEY_ZOOM_OUT ||
         rx_byte == KEY_RESET ||
-        rx_byte == KEY_FUNCTION)
+        rx_byte == KEY_FUNCTION ||
+        rx_byte == KEY_PRINT ||
+        (rx_byte >= '1' && rx_byte <= '9'))
         render_abort = 1;
 
     int next = (rx_head + 1) % RX_BUF_SIZE;
@@ -34,11 +36,12 @@ static void recv_handler(void *ref, unsigned int byte_count) {
         rx_buf[rx_head] = rx_byte;
         rx_head = next;
     }
+
     XUartLite_Recv(&uart, &rx_byte, 1);
 }
 
 static void send_handler(void *ref, unsigned int byte_count) {
-    (void)ref; 
+    (void)ref;
     (void)byte_count;
 }
 
@@ -77,7 +80,6 @@ u8 uart_wait_key(void) {
         if (c < 0) continue;
 
         if (c == 0x1B) {
-            /* séquence flèche : on s'engage à lire la suite */
             if (buf_getc_wait() != '[') continue;
             c = buf_getc_wait();
             if (c == KEY_UP || c == KEY_DOWN || c == KEY_LEFT || c == KEY_RIGHT)
@@ -85,12 +87,12 @@ u8 uart_wait_key(void) {
             continue;
         }
 
-        /* touches simples */
-        if (c == KEY_ZOOM_IN || c == KEY_ZOOM_OUT || c == KEY_RESET || c == KEY_FUNCTION)
+        if (c == KEY_ZOOM_IN || c == KEY_ZOOM_OUT ||
+            c == KEY_RESET   || c == KEY_FUNCTION ||
+            c == KEY_PRINT   || (c >= '1' && c <= '9'))
             return (u8)c;
     }
 }
-
 
 int uart_init(void) {
     int s;
@@ -114,5 +116,5 @@ void uart_reset_abort(void) {
 }
 
 void uart_flush(void) {
-    rx_head = rx_tail;  // vide le buffer circulaire
+    rx_head = rx_tail;
 }
