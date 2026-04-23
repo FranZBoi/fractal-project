@@ -7,6 +7,7 @@
 #include "timer.h"
 #include "fractal.h"
 #include "fractal_irq.h"
+#include "view_presets.h"
 
 #define NUM_FRACTAL 10
 
@@ -37,29 +38,6 @@ static uint16_t fractal_irqs[NUM_FRACTAL] = {
 };
 
 static timer_t timer;
-
-static volatile int frac_done = 0;
-static volatile uint32_t frac_stop = 0;
-static volatile uint32_t frac_result = 0;
-
-static uint32_t frame_start = 0;
-
-#define COUNTER_PRINT 10000
-static uint32_t counter = 0;
-static uint32_t sum_ticks = 0;
-
-static volatile fractal_function current_function;
-
-static void fractalIsr(void *CallbackRef) {
-    fractal_t *instance = (fractal_t *)CallbackRef;
-
-    frac_stop = timer_getTicks(&timer);
-    frac_result = fractal_getResult(instance);
-
-    fractal_clearDone(instance);
-
-    frac_done = 1;
-}
 
 static int apply_zoom(int32_t *re_min, int32_t *re_max, int32_t *im_min, int32_t *im_max, int num, int den) {
     int64_t center_re = ((int64_t)*re_min + *re_max) / 2;
