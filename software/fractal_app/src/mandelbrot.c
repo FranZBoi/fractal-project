@@ -151,7 +151,7 @@ void mandelbrot_render(int32_t re_min, int32_t re_max, int32_t im_min, int32_t i
         if (*render_abort)
             break;
 
-        int32_t cx           = re_min;
+        int32_t cx = re_min;
         uint32_t pixel_index = (uint32_t)row * W;
 
         for (int col = 0; col < W; ++col, cx += xstep, ++pixel_index) {
@@ -165,14 +165,14 @@ void mandelbrot_render(int32_t re_min, int32_t re_max, int32_t im_min, int32_t i
     }
 
     t_submit_1 = timer_getTicks(timer);
-    const uint32_t t_submit_1 = timer_getTicks(timer);
-    const uint32_t t_wait_0   = t_submit_1;
+    t_submit_1 = timer_getTicks(timer);
+    t_wait_0   = t_submit_1;
 
 
     fractal_irq_wait_all();
 
-    const uint32_t t_wait_1  = timer_getTicks(timer);
-    const uint32_t t_frame_1 = t_wait_1;
+    t_wait_1  = timer_getTicks(timer);
+    t_frame_1 = t_wait_1;
 
     g_fractal_trace.submit_ticks = timer_elapsedTicks(t_submit_0, t_submit_1);
     g_fractal_trace.wait_ticks = timer_elapsedTicks(t_wait_0,   t_wait_1);
