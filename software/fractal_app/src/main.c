@@ -108,11 +108,11 @@ int main(void) {
 
         mandelbrot_render(re_min, re_max, im_min, im_max, &render_abort);
         fractal_trace_print(&g_fractal_trace, &timer);
-        timer_reset(&timer);
 
         if (!render_abort) {
             uart_puts("OK - en attente d'une touche\r\n");
             while (!render_abort) { ; }
+            timer_reset(&timer);
         }
 
         u8 key = uart_wait_key();
