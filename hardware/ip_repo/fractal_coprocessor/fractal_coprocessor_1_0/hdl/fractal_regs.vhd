@@ -63,7 +63,8 @@ architecture Behavioral of fractal_regs is
             iter_i  : in  std_logic_vector(DATA_WIDTH-1 downto 0);
             start_i : in  std_logic;
             done_o  : out std_logic;
-            result  : out std_logic_vector(DATA_WIDTH-1 downto 0)
+            result  : out std_logic_vector(DATA_WIDTH-1 downto 0);
+            color  : out std_logic_vector(DATA_WIDTH-1 downto 0)
         );
     end component;
 
@@ -73,6 +74,7 @@ architecture Behavioral of fractal_regs is
     constant REG_RESULT_ADDR : integer := 12;
     constant REG_STATUS_ADDR : integer := 16;
     constant REG_COMMAND_ADDR : integer := 20;
+    constant REG_COLOR_ADDR : integer := 24;
     
     constant CMD_START : integer := 1;
     constant CMD_IRQ_ENABLE : integer := 2;
@@ -95,10 +97,13 @@ architecture Behavioral of fractal_regs is
     --  bit2 = clear_done
     signal reg_result : std_logic_vector(C_DATA_WIDTH-1 downto 0) := (others => '0');
     
+    signal reg_color: std_logic_vector(C_DATA_WIDTH-1 downto 0) := (others => '0');
+    
     signal reg_cmd_start: std_logic := '0';
     
     signal done: std_logic;
     signal result: std_logic_vector(C_DATA_WIDTH-1 downto 0);
+    signal color: std_logic_vector(C_DATA_WIDTH-1 downto 0);
 begin
     write_regs: process(resetn, clk_i)
     begin
@@ -108,6 +113,8 @@ begin
             reg_iter <= (others => '0');
             reg_status <= (others => '0');
             reg_result <= (others => '0');
+            reg_color <= (others => '0');
+            reg_cmd_start <= '0';
         elsif rising_edge(clk_i) then
             reg_cmd_start <= '0';
             if wr_valid_i = '1' then
@@ -146,6 +153,7 @@ begin
                 reg_status(1) <= '1'; -- done
                 reg_status(2) <= '1'; -- irq pending
                 reg_result <= result;
+                reg_color <= color;
             end if;
         end if;
     end process;
@@ -165,6 +173,8 @@ begin
                         rd_data_o <= std_logic_vector(resize(unsigned(reg_result), C_DATA_WIDTH));
                     when REG_STATUS_ADDR =>
                         rd_data_o <= std_logic_vector(resize(unsigned(reg_status), C_DATA_WIDTH));
+                    when REG_COLOR_ADDR =>
+                        rd_data_o <= std_logic_vector(resize(unsigned(reg_color), C_DATA_WIDTH));
                     when others =>
                         rd_data_o <= (others => '0');
                 end case;
@@ -186,7 +196,8 @@ begin
             iter_i => reg_iter,
             start_i => reg_cmd_start,
             done_o => done,
-            result => result
+            result => result,
+            color => color
         );
 
     irq_o <= reg_status(2) and reg_status(3);
