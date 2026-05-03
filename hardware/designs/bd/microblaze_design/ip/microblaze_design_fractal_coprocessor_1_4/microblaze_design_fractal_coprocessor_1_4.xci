@@ -4,7 +4,7 @@
     "xci_name": "microblaze_design_fractal_coprocessor_1_4",
     "cell_name": "fractal_coprocessor_6",
     "component_reference": "xilinx.com:user:fractal_coprocessor:1.0",
-    "ip_revision": "5",
+    "ip_revision": "11",
     "gen_directory": ".",
     "parameters": {
       "component_parameters": {
@@ -15,14 +15,14 @@
         "Component_Name": [ { "value": "microblaze_design_fractal_coprocessor_1_4", "resolve_type": "user", "usage": "all" } ],
         "AXI_INTERN_ADDR_WIDTH": [ { "value": "5", "resolve_type": "user", "format": "long", "usage": "all" } ],
         "CALC_Q_FRAC": [ { "value": "29", "value_src": "user", "resolve_type": "user", "format": "long", "usage": "all" } ],
-        "CALC_EXTENDED_WIDTH": [ { "value": "64", "resolve_type": "user", "format": "long", "usage": "all" } ]
+        "CALC_INTERNAL_Q_FRAC": [ { "value": "40", "resolve_type": "user", "format": "long", "usage": "all" } ]
       },
       "model_parameters": {
         "C_S00_AXI_DATA_WIDTH": [ { "value": "32", "resolve_type": "generated", "format": "long", "usage": "all" } ],
         "C_S00_AXI_ADDR_WIDTH": [ { "value": "32", "resolve_type": "generated", "format": "long", "usage": "all" } ],
         "AXI_INTERN_ADDR_WIDTH": [ { "value": "5", "resolve_type": "generated", "format": "long", "usage": "all" } ],
         "CALC_Q_FRAC": [ { "value": "29", "resolve_type": "generated", "format": "long", "usage": "all" } ],
-        "CALC_EXTENDED_WIDTH": [ { "value": "64", "resolve_type": "generated", "format": "long", "usage": "all" } ]
+        "CALC_INTERNAL_Q_FRAC": [ { "value": "40", "resolve_type": "generated", "format": "long", "usage": "all" } ]
       },
       "project_parameters": {
         "ARCHITECTURE": [ { "value": "artix7" } ],
@@ -39,7 +39,7 @@
       },
       "runtime_parameters": {
         "IPCONTEXT": [ { "value": "IP_Integrator" } ],
-        "IPREVISION": [ { "value": "5" } ],
+        "IPREVISION": [ { "value": "11" } ],
         "MANAGED": [ { "value": "TRUE" } ],
         "OUTPUTDIR": [ { "value": "." } ],
         "SELECTEDSIMMODEL": [ { "value": "" } ],
@@ -155,7 +155,7 @@
           "parameters": {
             "ASSOCIATED_BUSIF": [ { "value": "S00_AXI", "value_src": "constant", "value_permission": "bd", "usage": "all" } ],
             "ASSOCIATED_RESET": [ { "value": "s00_axi_aresetn", "value_src": "constant", "value_permission": "bd", "usage": "all" } ],
-            "FREQ_HZ": [ { "value": "100000000", "value_permission": "bd", "resolve_type": "generated", "format": "long", "is_ips_inferred": true, "is_static_object": false } ],
+            "FREQ_HZ": [ { "value": "100000000", "value_src": "constant", "value_permission": "bd", "usage": "all" } ],
             "FREQ_TOLERANCE_HZ": [ { "value": "0", "value_permission": "bd", "resolve_type": "generated", "format": "long", "is_ips_inferred": true, "is_static_object": false } ],
             "PHASE": [ { "value": "0.0", "value_permission": "bd", "resolve_type": "generated", "format": "float", "is_ips_inferred": true, "is_static_object": false } ],
             "CLK_DOMAIN": [ { "value": "/clk_wiz_1_clk_out1", "value_permission": "bd", "resolve_type": "generated", "is_ips_inferred": true, "is_static_object": false } ],
@@ -169,7 +169,7 @@
         "interrupt": {
           "vlnv": "xilinx.com:signal:interrupt:1.0",
           "abstraction_type": "xilinx.com:signal:interrupt_rtl:1.0",
-          "mode": "slave",
+          "mode": "master",
           "parameters": {
             "SENSITIVITY": [ { "value": "LEVEL_HIGH", "value_src": "constant", "value_permission": "bd", "usage": "all" } ],
             "PortWidth": [ { "value": "1", "value_src": "default_prop", "value_permission": "bd", "resolve_type": "generated", "format": "long", "is_ips_inferred": true, "is_static_object": false } ]
@@ -220,6 +220,11 @@
                   "address_offset": "20",
                   "size": 32,
                   "description": "Command of the coprocessor"
+                },
+                "COLOR": {
+                  "address_offset": "24",
+                  "size": 32,
+                  "description": "Color result from palette ROM"
                 }
               }
             }

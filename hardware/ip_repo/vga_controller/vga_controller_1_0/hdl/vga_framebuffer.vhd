@@ -10,12 +10,12 @@
 -- Company: HEPIA // HES-SO
 -- Author: Tom Andrivet <tom.andrivet@hes-so.ch>
 --
--- Module Name: vga_controller - arch
+-- Module Name: vga_framebuffer - arch
 -- Target Device: digilentinc.com:nexys_video:part0:1.2 xc7a200tsbg484-1
 -- Tool version: 2024.2
--- Description: vga_controller
+-- Description: Frambuffer
 --
--- Last update: 2026-02-26
+-- Last update: 2026-03-05
 --
 ---------------------------------------------------------------------------------
 
@@ -84,17 +84,16 @@ architecture Behavioral of vga_framebuffer is
     signal mem_data_out: std_logic_vector(11 downto 0);
 begin
     VGA_inst: VGA_ctrl
-        -- generic map(10, '0', '0', 10, 1, 1, 1, 10, 1, 1, 1)
-        generic map(31500000, '0', '0', 640, 16, 64, 120, 480, 1, 3, 16)
+        generic map(10, '0', '0', WIDTH, 1, 1, 1, HEIGHT, 1, 1, 1) -- For debug and testbench faster
+        -- generic map(31500000, '0', '0', WIDTH, 16, 64, 120, HEIGHT, 1, 3, 16)
         port map(clk_vga, '0', Hcount, Vcount, H_sync, V_sync, blank, frame);
 
     process(clk_vga)
     begin
         if rising_edge(clk_vga) then
             mem_data_out <= grid(mem_read_addr);
-            -- Si on est sur la grille
+            -- If we are on the grid
             if blank = '0' and unsigned(Hcount) < WIDTH and unsigned(Vcount) < HEIGHT then
-                -- Afficher la mémoire
                 pixels <= mem_data_out;
             else
                 pixels <= (others => '0');

@@ -1,3 +1,24 @@
+----------------------------------------------------------------------------------
+--                                 _             _
+--                                | |_  ___ _ __(_)__ _
+--                                | ' \/ -_) '_ \ / _` |
+--                                |_||_\___| .__/_\__,_|
+--                                         |_|
+--
+----------------------------------------------------------------------------------
+--
+-- Company: HEPIA // HES-SO
+-- Author: Tom Andrivet <tom.andrivet@hes-so.ch>
+--
+-- Module Name: tb_axi4lite_vga - arch
+-- Target Device: digilentinc.com:nexys_video:part0:1.2 xc7a200tsbg484-1
+-- Tool version: 2024.2
+-- Description: Testbench of the framebuffer VGA controller
+--
+-- Last update: 2026-02-26
+--
+---------------------------------------------------------------------------------
+
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -73,16 +94,16 @@ architecture behavioral of tb_vga_controller_axi is
     );
   end component;
 
-  signal s00_axi_aclk    : std_logic := '1';
-  signal s00_axi_aresetn : std_logic := '0';
+  signal s_axi_aclk    : std_logic := '1';
+  signal s_axi_aresetn : std_logic := '0';
   signal vga_clk         : std_logic := '1';
 
   signal H_sync : std_logic;
   signal V_sync : std_logic;
   signal pixels : std_logic_vector(11 downto 0);
 
-  signal s00_axi_awprot : std_logic_vector(2 downto 0) := (others => '0');
-  signal s00_axi_arprot : std_logic_vector(2 downto 0) := (others => '0');
+  signal s_axi_awprot : std_logic_vector(2 downto 0) := (others => '0');
+  signal s_axi_arprot : std_logic_vector(2 downto 0) := (others => '0');
 
   signal s_axi_wr_bus_in : axi4lite_wr_bus_in := (
     awready => '0',
@@ -138,10 +159,10 @@ begin
       H_sync          => H_sync,
       V_sync          => V_sync,
       pixels          => pixels,
-      s00_axi_aclk    => s00_axi_aclk,
-      s00_axi_aresetn => s00_axi_aresetn,
+      s00_axi_aclk    => s_axi_aclk,
+      s00_axi_aresetn => s_axi_aresetn,
       s00_axi_awaddr  => s_axi_wr_bus_out.awaddr(C_S00_AXI_ADDR_WIDTH-1 downto 0),
-      s00_axi_awprot  => s00_axi_awprot,
+      s00_axi_awprot  => s_axi_awprot,
       s00_axi_awvalid => s_axi_wr_bus_out.awvalid,
       s00_axi_awready => s_axi_wr_bus_in.awready,
       s00_axi_wdata   => s_axi_wr_bus_out.wdata,
@@ -151,8 +172,9 @@ begin
       s00_axi_bresp   => s_axi_wr_bus_in.bresp,
       s00_axi_bvalid  => s_axi_wr_bus_in.bvalid,
       s00_axi_bready  => s_axi_wr_bus_out.bready,
+
       s00_axi_araddr  => s_axi_rd_bus_out.araddr(C_S00_AXI_ADDR_WIDTH-1 downto 0),
-      s00_axi_arprot  => s00_axi_arprot,
+      s00_axi_arprot  => s_axi_arprot,
       s00_axi_arvalid => s_axi_rd_bus_out.arvalid,
       s00_axi_arready => s_axi_rd_bus_in.arready,
       s00_axi_rdata   => s_axi_rd_bus_in.rdata,
@@ -161,7 +183,7 @@ begin
       s00_axi_rready  => s_axi_rd_bus_out.rready
     );
 
-  s00_axi_aclk <= not s00_axi_aclk after AXI_CLK_PERIOD / 2;
+  s_axi_aclk <= not s_axi_aclk after AXI_CLK_PERIOD / 2;
   vga_clk <= not vga_clk after VGA_CLK_PERIOD / 2;
 
   frame_monitor_proc: process(vga_clk)
@@ -221,9 +243,10 @@ begin
   stim_proc : process
     variable start_frame : integer;
   begin
-    s00_axi_aresetn <= '0';
+    s_axi_aresetn <= '0';
     wait for 10 * AXI_CLK_PERIOD;
-    s00_axi_aresetn <= '1';
+    s_axi_aresetn <= '1';
+    wait for 6 * AXI_CLK_PERIOD;
 
     -- Wait a few complete VGA frames
     wait until frame_count >= 3;
@@ -249,8 +272,13 @@ begin
     -- Test 1: Write three pixels through AXI
     report "Test 1: AXI writes PIX0=GREEN, PIX1=BLUE, PIX2=WHITE" severity note;
 
+    wait until rising_edge(s_axi_aclk);
     axi4lite_write(PIXEL0_ADDR, COLOR_GREEN, s_axi_wr_bus_in, s_axi_wr_bus_out);
+    wait for 2 * AXI_CLK_PERIOD;
+    wait until rising_edge(s_axi_aclk);
     axi4lite_write(PIXEL1_ADDR, COLOR_BLUE,  s_axi_wr_bus_in, s_axi_wr_bus_out);
+    wait for 2 * AXI_CLK_PERIOD;
+    wait until rising_edge(s_axi_aclk);
     axi4lite_write(PIXEL2_ADDR, COLOR_WHITE, s_axi_wr_bus_in, s_axi_wr_bus_out);
     wait for 4 * AXI_CLK_PERIOD;
 
@@ -275,8 +303,11 @@ begin
 
     -- Test 2: overwrite PIX0 and PIX2
     report "Test 2: overwrite PIX0=YELLOW, PIX2=BLACK" severity note;
-
+    
+    wait until rising_edge(s_axi_aclk);
     axi4lite_write(PIXEL0_ADDR, COLOR_YELLOW, s_axi_wr_bus_in, s_axi_wr_bus_out);
+    wait for 2 * AXI_CLK_PERIOD;
+    wait until rising_edge(s_axi_aclk);
     axi4lite_write(PIXEL2_ADDR, COLOR_BLACK,  s_axi_wr_bus_in, s_axi_wr_bus_out);
     wait for 4 * AXI_CLK_PERIOD;
 

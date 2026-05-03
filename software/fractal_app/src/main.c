@@ -1,6 +1,5 @@
 #include "xstatus.h"
 #include <stdint.h>
-#include <xil_printf.h>
 #include "mandelbrot.h"
 #include "uart.h"
 #include "interruption.h"
@@ -8,11 +7,21 @@
 #include "fractal.h"
 #include "fractal_irq.h"
 #include "view_presets.h"
+#include "config.h"
 
-#define NUM_FRACTAL 10
+#if USE_1_COPRO
+    #define NUM_FRACTAL 1
+#elif USE_10_COPRO
+    #define NUM_FRACTAL 10
+#else
+    #define NUM_FRACTAL 0
+#endif
 
 static UINTPTR fractal_bases[NUM_FRACTAL] = {
+#if ! USE_CPU
     XPAR_FRACTAL_COPROCESSOR_0_BASEADDR,
+#endif
+#if NUM_FRACTAL >= 2
     XPAR_FRACTAL_COPROCESSOR_1_BASEADDR,
     XPAR_FRACTAL_COPROCESSOR_2_BASEADDR,
     XPAR_FRACTAL_COPROCESSOR_3_BASEADDR,
@@ -22,10 +31,14 @@ static UINTPTR fractal_bases[NUM_FRACTAL] = {
     XPAR_FRACTAL_COPROCESSOR_7_BASEADDR,
     XPAR_FRACTAL_COPROCESSOR_8_BASEADDR,
     XPAR_FRACTAL_COPROCESSOR_9_BASEADDR
+#endif
 };
 
 static uint16_t fractal_irqs[NUM_FRACTAL] = {
+#if ! USE_CPU
     FRACTAL_0_INTERRUPT_ID,
+#endif
+#if NUM_FRACTAL >= 2
     FRACTAL_1_INTERRUPT_ID,
     FRACTAL_2_INTERRUPT_ID,
     FRACTAL_3_INTERRUPT_ID,
@@ -35,6 +48,7 @@ static uint16_t fractal_irqs[NUM_FRACTAL] = {
     FRACTAL_7_INTERRUPT_ID,
     FRACTAL_8_INTERRUPT_ID,
     FRACTAL_9_INTERRUPT_ID
+#endif
 };
 
 static timer_t timer;
@@ -85,7 +99,7 @@ int main(void) {
 
     status = timer_init(&timer, XPAR_XTMRCTR_0_BASEADDR, XPAR_XTMRCTR_0_CLOCK_FREQUENCY, 0);
     if (status != XST_SUCCESS) {
-        xil_printf("Timer setup failed: %d\n", status);
+        uart_printf("Timer setup failed: %d\n", status);
         return -1;
     }
 
@@ -104,7 +118,7 @@ int main(void) {
     uart_puts("\r\nMandelbrot\r\n");
 
     while (1) {
-        xil_printf("Render started\n");
+        uart_printf("Render started\n");
 
         mandelbrot_render(re_min, re_max, im_min, im_max, &render_abort);
         fractal_trace_print(&g_fractal_trace, &timer);
@@ -196,8 +210,7 @@ int main(void) {
                 int32_t re_span   = (int32_t)((int64_t)re_max - re_min);
 
                 xil_printf("\r\npreset brut Q29 :\r\n");
-                xil_printf("case preset: { %ld, %ld, %ld }\r\n",
-                        (long)center_re, (long)center_im, (long)re_span);
+                xil_printf("case preset: { %ld, %ld, %ld }\r\n", (long)center_re, (long)center_im, (long)re_span);
                 break;
             }
         }

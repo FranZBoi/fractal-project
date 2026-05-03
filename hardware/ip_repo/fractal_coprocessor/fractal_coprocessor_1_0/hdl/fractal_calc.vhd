@@ -10,12 +10,12 @@
 -- Company: HEPIA // HES-SO
 -- Author: Francesco Corvaglia <francesc.corvagli@hes-so.ch>
 --
--- Module Name: fractal_coprocessor - arch
+-- Module Name: fractal_calc - arch
 -- Target Device: digilentinc.com:nexys_video:part0:1.2 xc7a200tsbg484-1
 -- Tool version: 2024.2
--- Description: fractal coprocessor
+-- Description: fractal calculator
 --
--- Last update: 2026-03-26
+-- Last update: 2026-05-03
 --
 ---------------------------------------------------------------------------------
 
@@ -27,61 +27,58 @@ entity fractal_calc is
     generic (
         Q_FRAC: integer := 29; -- Q2.29
         INTERNAL_Q_FRAC: integer := 40;
-        DATA_WIDTH: integer := 32;
-        EXTENDED_WIDTH: integer := 64
+        DATA_WIDTH: integer := 32
     );
     port (
-        clk_i   : in  std_logic;
-        resetn  : in  std_logic;
-        x_i     : in  std_logic_vector(DATA_WIDTH-1 downto 0);
-        y_i     : in  std_logic_vector(DATA_WIDTH-1 downto 0);
-        iter_i  : in  std_logic_vector(DATA_WIDTH-1 downto 0);
-        start_i : in  std_logic;
-        done_o  : out std_logic;
-        result  : out std_logic_vector(DATA_WIDTH-1 downto 0);
-        color   : out std_logic_vector(DATA_WIDTH-1 downto 0)
+        clk_i : in std_logic;
+        resetn : in std_logic;
+        x_i : in std_logic_vector(DATA_WIDTH-1 downto 0);
+        y_i : in std_logic_vector(DATA_WIDTH-1 downto 0);
+        iter_i : in std_logic_vector(DATA_WIDTH-1 downto 0);
+        start_i : in std_logic;
+        done_o : out std_logic;
+        result : out std_logic_vector(DATA_WIDTH-1 downto 0);
+        color : out std_logic_vector(DATA_WIDTH-1 downto 0)
     );
 end fractal_calc;
 
 architecture Behavioral of fractal_calc is
 
-    -- 1. Déclaration de votre IP Vivado générée avec le fichier .coe
     component palette_rom is
         port (
-            clka  : in std_logic;
-            -- ena   : in std_logic; 
-            wea   : in std_logic_vector(0 downto 0); 
+            clka : in std_logic;
+            wea : in std_logic_vector(0 downto 0); 
             addra : in std_logic_vector(13 downto 0);
-            dina  : in std_logic_vector(11 downto 0);
+            dina : in std_logic_vector(11 downto 0);
             douta : out std_logic_vector(11 downto 0)
         );
     end component;
 
-    -- Calcul de la différence de précision pour aligner les signaux 32 bits
+    -- Calculation of the precision difference to align the 32-bit signals
     constant PRECISION_DIFF : integer := INTERNAL_Q_FRAC - Q_FRAC;
     
-    -- Largeurs de bus internes pour supporter INTERNAL_Q_FRAC=40
+    -- Internal bus widths to support INTERNAL_Q_FRAC=40
     constant INTERNAL_WIDTH : integer := 48;
     constant INTERNAL_EXT_WIDTH : integer := INTERNAL_WIDTH * 2; 
     
-    constant ROUND_C    : signed(INTERNAL_EXT_WIDTH-1 downto 0) := shift_left(to_signed(1, INTERNAL_EXT_WIDTH), INTERNAL_Q_FRAC - 1); 
-    constant ESCAPE_C   : signed(INTERNAL_EXT_WIDTH-1 downto 0) := shift_left(to_signed(4, INTERNAL_EXT_WIDTH), 2 * INTERNAL_Q_FRAC); 
-    constant LIMIT_C    : signed(INTERNAL_EXT_WIDTH-1 downto 0) := shift_left(to_signed(2, INTERNAL_EXT_WIDTH), INTERNAL_Q_FRAC); 
+    constant ROUND_C : signed(INTERNAL_EXT_WIDTH-1 downto 0) := shift_left(to_signed(1, INTERNAL_EXT_WIDTH), INTERNAL_Q_FRAC - 1); 
+    constant ESCAPE_C : signed(INTERNAL_EXT_WIDTH-1 downto 0) := shift_left(to_signed(4, INTERNAL_EXT_WIDTH), 2 * INTERNAL_Q_FRAC); 
+    constant LIMIT_C : signed(INTERNAL_EXT_WIDTH-1 downto 0) := shift_left(to_signed(2, INTERNAL_EXT_WIDTH), INTERNAL_Q_FRAC); 
 
-    type state_t is (IDLE, ITERATE, WAIT_ROM_1, WAIT_ROM_2, DONE);
+    type state_t is (IDLE, ITERATE, WAIT_ROM_1, WAIT_ROM_2, WAIT_ROM_3, DONE);
     signal state : state_t := IDLE;
 
-    signal cx, cy       : signed(INTERNAL_WIDTH-1 downto 0) := (others => '0');
-    signal zx, zy       : signed(INTERNAL_WIDTH-1 downto 0) := (others => '0');
+    signal cx, cy : signed(INTERNAL_WIDTH-1 downto 0) := (others => '0');
+    signal zx, zy : signed(INTERNAL_WIDTH-1 downto 0) := (others => '0');
     
-    signal iter_max     : unsigned(DATA_WIDTH-1 downto 0) := (others => '0');
-    signal iter_count   : unsigned(DATA_WIDTH-1 downto 0) := (others => '0');
+    signal iter_max : unsigned(DATA_WIDTH-1 downto 0) := (others => '0');
+    signal iter_count : unsigned(DATA_WIDTH-1 downto 0) := (others => '0');
 
-    signal result_reg   : unsigned(DATA_WIDTH-1 downto 0) := (others => '0');
-    signal color_reg    : unsigned(DATA_WIDTH-1 downto 0) := (others => '0');
-    signal done_reg     : std_logic := '0';
+    signal result_reg : unsigned(DATA_WIDTH-1 downto 0) := (others => '0');
+    signal color_reg : unsigned(DATA_WIDTH-1 downto 0) := (others => '0');
+    signal done_reg : std_logic := '0';
 
-    -- Signaux pour piloter la ROM
+    -- Drive the ROM
     signal rom_addr : std_logic_vector(13 downto 0);
     signal rom_dout : std_logic_vector(11 downto 0);
 
@@ -91,17 +88,14 @@ done_o <= done_reg;
 result <= std_logic_vector(result_reg);
 color  <= std_logic_vector(color_reg);
 
--- 2. Câblage de l'adresse de la ROM sur le résultat de l'itération
 rom_addr <= std_logic_vector(result_reg(13 downto 0));
 
--- 3. Instanciation de l'IP ROM Vivado
 color_palette_inst : palette_rom
     port map (
-        clka  => clk_i,
-        -- ena   => '1',
-        wea   => "0",
+        clka => clk_i,
+        wea => "0",
         addra => rom_addr,
-        dina  => (others => '0'),
+        dina => (others => '0'),
         douta => rom_dout
     );
 
@@ -148,14 +142,14 @@ begin
                 when ITERATE =>
                     if iter_count >= iter_max then
                         result_reg <= iter_max;
-                        state <= WAIT_ROM_1; -- Au lieu de DONE
+                        state <= WAIT_ROM_1;
                     else
                         xx := resize(zx * zx, INTERNAL_EXT_WIDTH);
                         yy := resize(zy * zy, INTERNAL_EXT_WIDTH);
 
                         if (xx + yy) > ESCAPE_C then
                             result_reg <= iter_count;
-                            state <= WAIT_ROM_1; -- Au lieu de DONE
+                            state <= WAIT_ROM_1;
                         else
                             xy := resize(zx * zy, INTERNAL_EXT_WIDTH);
 
@@ -165,7 +159,7 @@ begin
                             if (nx > LIMIT_C) or (nx < -LIMIT_C) or
                                (ny > LIMIT_C) or (ny < -LIMIT_C) then
                                 result_reg <= iter_count + 1;
-                                state <= WAIT_ROM_1; -- Au lieu de DONE
+                                state <= WAIT_ROM_1;
                             else
                                 zx <= resize(nx, INTERNAL_WIDTH);
                                 zy <= resize(ny, INTERNAL_WIDTH);
@@ -174,14 +168,16 @@ begin
                         end if;
                     end if;
 
-                -- 4. Phase de récupération de la couleur
                 when WAIT_ROM_1 =>
-                    -- result_reg est maintenant stable, l'adresse est envoyée à la ROM
+                    -- Wait to present the address to the ROM port
                     state <= WAIT_ROM_2;
-                    
+                
                 when WAIT_ROM_2 =>
-                    -- La ROM a fini de lire l'adresse, la couleur est sur rom_dout
-                    -- On l'insère dans color_reg (on pad avec des zéros pour remplir les 32 bits)
+                    -- Reading the ROM next cycle
+                    state <= WAIT_ROM_3;
+                
+                when WAIT_ROM_3 =>
+                    -- rom_dout is not ready to read
                     color_reg <= resize(unsigned(rom_dout), DATA_WIDTH);
                     state <= DONE;
 

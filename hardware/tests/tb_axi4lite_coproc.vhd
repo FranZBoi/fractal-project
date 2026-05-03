@@ -1,3 +1,25 @@
+----------------------------------------------------------------------------------
+--                                 _             _
+--                                | |_  ___ _ __(_)__ _
+--                                | ' \/ -_) '_ \ / _` |
+--                                |_||_\___| .__/_\__,_|
+--                                         |_|
+--
+----------------------------------------------------------------------------------
+--
+-- Company: HEPIA // HES-SO
+-- Authors: Tom Andrivet <tom.andrivet@hes-so.ch>
+--          Francesco Corvaglia <francesc.corvagli@hes-so.ch>
+--
+-- Module Name: tb_axi4lite_coproc - arch
+-- Target Device: digilentinc.com:nexys_video:part0:1.2 xc7a200tsbg484-1
+-- Tool version: 2024.2
+-- Description: testbench for the high level fractal_coprocessor
+--
+-- Last update: 2026-05-03
+--
+---------------------------------------------------------------------------------
+
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -15,41 +37,43 @@ end tb_axi4lite_fractal;
 
 architecture behavioral of tb_axi4lite_fractal is
 
-  constant C_S00_AXI_DATA_WIDTH   : integer := 32;
-  constant C_S00_AXI_ADDR_WIDTH   : integer := 32;
+  constant C_S00_AXI_DATA_WIDTH : integer := 32;
+  constant C_S00_AXI_ADDR_WIDTH : integer := 32;
   constant C_AXI_INTERN_ADDR_WIDTH : integer := 5;
-  constant C_CALC_Q_FRAC          : integer := 28;
-  constant C_CALC_EXTENDED_WIDTH  : integer := 64;
+  constant C_CALC_Q_FRAC : integer := 29;
+  constant C_CALC_INTERNAL_FRAC : integer := 40;
+  constant C_CALC_EXTENDED_WIDTH : integer := 64;
 
   constant CLK_PERIOD : time := 10 ns;
 
-  constant REG_X_ADDR       : integer := 0;
-  constant REG_Y_ADDR       : integer := 4;
-  constant REG_ITER_ADDR    : integer := 8;
-  constant REG_RESULT_ADDR  : integer := 12;
-  constant REG_STATUS_ADDR  : integer := 16;
+  constant REG_X_ADDR : integer := 0;
+  constant REG_Y_ADDR : integer := 4;
+  constant REG_ITER_ADDR : integer := 8;
+  constant REG_RESULT_ADDR : integer := 12;
+  constant REG_STATUS_ADDR : integer := 16;
   constant REG_COMMAND_ADDR : integer := 20;
+  constant REG_COLOR_ADDR : integer := 24;
 
   -- COMMAND bits
-  constant CMD_START        : std_logic_vector(31 downto 0) := X"00000001";
-  constant CMD_IRQ_ENABLE   : std_logic_vector(31 downto 0) := X"00000002";
-  constant CMD_CLEAR_DONE   : std_logic_vector(31 downto 0) := X"00000004";
-  constant CMD_START_IRQ    : std_logic_vector(31 downto 0) := X"00000003";
+  constant CMD_START : std_logic_vector(31 downto 0) := X"00000001";
+  constant CMD_IRQ_ENABLE : std_logic_vector(31 downto 0) := X"00000002";
+  constant CMD_CLEAR_DONE : std_logic_vector(31 downto 0) := X"00000004";
+  constant CMD_START_IRQ : std_logic_vector(31 downto 0) := X"00000003";
   constant CMD_CLEAR_KEEPIRQ: std_logic_vector(31 downto 0) := X"00000006";
 
   -- STATUS bits
-  constant STATUS_BUSY_BIT        : natural := 0;
-  constant STATUS_DONE_BIT        : natural := 1;
+  constant STATUS_BUSY_BIT : natural := 0;
+  constant STATUS_DONE_BIT : natural := 1;
   constant STATUS_IRQ_PENDING_BIT : natural := 2;
-  constant STATUS_IRQ_ENABLE_BIT  : natural := 3;
+  constant STATUS_IRQ_ENABLE_BIT : natural := 3;
 
   component fractal_coprocessor is
     generic (
       AXI_INTERN_ADDR_WIDTH : integer := 5;
-      CALC_Q_FRAC           : integer := 28;
-      CALC_EXTENDED_WIDTH   : integer := 64;
-      C_S00_AXI_DATA_WIDTH  : integer := 32;
-      C_S00_AXI_ADDR_WIDTH  : integer := 32
+      CALC_Q_FRAC : integer := 29;
+      CALC_INTERNAL_Q_FRAC : integer := 40;
+      C_S00_AXI_DATA_WIDTH : integer := 32;
+      C_S00_AXI_ADDR_WIDTH : integer := 32
     );
     port (
       irq             : out std_logic;
@@ -77,7 +101,7 @@ architecture behavioral of tb_axi4lite_fractal is
     );
   end component;
 
-  signal clk    : std_logic := '1';
+  signal clk : std_logic := '1';
   signal resetn : std_logic := '0';
 
   signal irq : std_logic;
@@ -121,8 +145,8 @@ begin
   dut : fractal_coprocessor
     generic map (
       AXI_INTERN_ADDR_WIDTH => C_AXI_INTERN_ADDR_WIDTH,
-      CALC_Q_FRAC           => C_CALC_Q_FRAC,
-      CALC_EXTENDED_WIDTH   => C_CALC_EXTENDED_WIDTH,
+      CALC_Q_FRAC => C_CALC_Q_FRAC,
+      CALC_INTERNAL_Q_FRAC  => C_CALC_INTERNAL_FRAC,
       C_S00_AXI_DATA_WIDTH  => C_S00_AXI_DATA_WIDTH,
       C_S00_AXI_ADDR_WIDTH  => C_S00_AXI_ADDR_WIDTH
     )
@@ -158,13 +182,30 @@ begin
   stim_proc : process
     file fd : text;
     variable v_line: line;
-    constant file_name: string := "fractal_vectors.txt";
+    constant file_name: string := "fractal_vectors_colors.txt";
 
     variable v_x: integer;
     variable v_y: integer;
     variable v_iter: integer;
     variable v_res: integer;
     variable v_char: character;
+    variable v_color_str : string(1 to 3);
+    variable v_color_expected : std_logic_vector(11 downto 0);
+
+    function hex_char_to_slv(c : character) return std_logic_vector is
+    begin
+        case c is
+            when '0' => return "0000"; when '1' => return "0001";
+            when '2' => return "0010"; when '3' => return "0011";
+            when '4' => return "0100"; when '5' => return "0101";
+            when '6' => return "0110"; when '7' => return "0111";
+            when '8' => return "1000"; when '9' => return "1001";
+            when 'A'|'a' => return "1010"; when 'B'|'b' => return "1011";
+            when 'C'|'c' => return "1100"; when 'D'|'d' => return "1101";
+            when 'E'|'e' => return "1110"; when 'F'|'f' => return "1111";
+            when others  => return "0000";
+        end case;
+    end function;
 
     variable pass_count: integer := 0;
     variable fail_count: integer := 0;
@@ -204,11 +245,18 @@ begin
       next when v_line'length = 0;
       next when v_line(v_line'left) = '#';
 
-      -- Parse CSV: x, y, iter, result
-      read(v_line, v_x);    read(v_line, v_char);
-      read(v_line, v_y);    read(v_line, v_char);
-      read(v_line, v_iter); read(v_line, v_char);
-      read(v_line, v_res);
+        -- Parse CSV: x, y, iter, result, color
+        read(v_line, v_x);    read(v_line, v_char);
+        read(v_line, v_y);    read(v_line, v_char);
+        read(v_line, v_iter); read(v_line, v_char);
+        read(v_line, v_res);  read(v_line, v_char);
+        
+        -- Get color
+        read(v_line, v_char);
+        read(v_line, v_color_str);
+        v_color_expected := hex_char_to_slv(v_color_str(1)) &
+                            hex_char_to_slv(v_color_str(2)) &
+                            hex_char_to_slv(v_color_str(3));
 
       vec_index := vec_index + 1;
       vector_ok := true;
@@ -304,6 +352,18 @@ begin
           severity error;
         vector_ok := false;
       end if;
+      
+      -- Check color
+      axi4lite_read(REG_COLOR_ADDR, rd_data, s_axi_rd_bus_in, s_axi_rd_bus_out);
+      wait for CLK_PERIOD;
+
+      if rd_data(11 downto 0) /= v_color_expected then
+        report "[FAIL] COLOR mismatch on vector " & integer'image(vec_index)
+             & " expected=" & v_color_str
+             & " got=" & integer'image(to_integer(unsigned(rd_data(11 downto 0))))
+          severity error;
+        vector_ok := false;
+      end if;
 
       -- Clear IRQ
       axi4lite_write(REG_COMMAND_ADDR, CMD_CLEAR_KEEPIRQ, s_axi_wr_bus_in, s_axi_wr_bus_out);
@@ -358,8 +418,7 @@ begin
 
     file_close(fd);
 
-    report "=== FINISHED === PASS=" & integer'image(pass_count)
-         & " FAIL=" & integer'image(fail_count)
+    report "=== FINISHED === PASS=" & integer'image(pass_count) & " FAIL=" & integer'image(fail_count)
       severity note;
 
     finish;

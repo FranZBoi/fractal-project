@@ -28,6 +28,7 @@ extern volatile int render_abort;
 
 int  uart_init(void);
 void uart_puts(const char *s);
+void uart_printf(const char *fmt, ...);
 int  uart_has_data(void);
 u8 uart_wait_key(void);
 void uart_reset_abort(void);

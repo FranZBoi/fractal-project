@@ -4,6 +4,7 @@
 #include "xil_exception.h"
 #include "xstatus.h"
 #include "interruption.h"
+#include <stdarg.h>
 
 volatile int render_abort = 0;
 
@@ -72,6 +73,40 @@ void uart_puts(const char *s) {
         while (XUartLite_Send(&uart, &c, 1) != 1) {}
         while (XUartLite_IsSending(&uart)) {}
     }
+}
+
+static void uart_put_uint(uint32_t n) {
+    char buf[10];
+    int i = 0;
+    if (n == 0) { uart_puts("0"); return; }
+    while (n > 0) { buf[i++] = '0' + (n % 10); n /= 10; }
+    while (i--) { u8 c = (u8)buf[i]; while (XUartLite_Send(&uart, &c, 1) != 1) {} while (XUartLite_IsSending(&uart)) {} }
+}
+
+void uart_printf(const char *fmt, ...) {
+    va_list args;
+    va_start(args, fmt);
+    while (*fmt) {
+        if (*fmt == '%') {
+            fmt++;
+            if (*fmt == 'd' || *fmt == 'u') {
+                uart_put_uint((uint32_t)va_arg(args, unsigned int));
+            } else if (*fmt == 'l' && *(fmt+1) == 'd') {
+                uart_put_uint((uint32_t)va_arg(args, long));
+                fmt++;
+            } else if (*fmt == 's') {
+                uart_puts(va_arg(args, const char *));
+            } else if (*fmt == '%') {
+                u8 c = '%'; while (XUartLite_Send(&uart, &c, 1) != 1) {} while (XUartLite_IsSending(&uart)) {}
+            }
+        } else {
+            u8 c = (u8)*fmt;
+            while (XUartLite_Send(&uart, &c, 1) != 1) {}
+            while (XUartLite_IsSending(&uart)) {}
+        }
+        fmt++;
+    }
+    va_end(args);
 }
 
 u8 uart_wait_key(void) {

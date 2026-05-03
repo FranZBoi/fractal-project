@@ -4,7 +4,7 @@
     "xci_name": "microblaze_design_vga_controller_0_3",
     "cell_name": "vga_controller_0",
     "component_reference": "xilinx.com:user:vga_controller:1.0",
-    "ip_revision": "10",
+    "ip_revision": "14",
     "gen_directory": ".",
     "parameters": {
       "component_parameters": {
@@ -39,7 +39,7 @@
       },
       "runtime_parameters": {
         "IPCONTEXT": [ { "value": "IP_Integrator" } ],
-        "IPREVISION": [ { "value": "10" } ],
+        "IPREVISION": [ { "value": "14" } ],
         "MANAGED": [ { "value": "TRUE" } ],
         "OUTPUTDIR": [ { "value": "." } ],
         "SELECTEDSIMMODEL": [ { "value": "" } ],
