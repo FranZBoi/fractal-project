@@ -23,7 +23,7 @@ library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.numeric_std.ALL;
 
-entity counter is
+entity Counter is
     generic(size: integer := 8);
     port(
         clk: in std_logic;
@@ -37,8 +37,8 @@ entity counter is
     );
 end Counter;
 
-architecture Behavioral of counter is
-    signal reg_value: std_logic_vector(size-1 downto 0) := (others => '0');
+architecture Behavioral of Counter is
+    signal reg_value: std_logic_vector(size-1 downto 0);
 begin
     process(clk)
     begin

@@ -16,7 +16,7 @@ typedef struct {
 #define FRACTAL_RESULT_OFFSET  0x0Cu
 #define FRACTAL_STATUS_OFFSET  0x10u
 #define FRACTAL_CMD_OFFSET     0x14u
-#define FRACTAL_COLOR_OFFSET   0x16u
+#define FRACTAL_COLOR_OFFSET   0x18u
 
 // STATUS bits
 #define FRACTAL_STATUS_BUSY        0x01u

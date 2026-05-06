@@ -86,7 +86,7 @@ architecture Behavioral of VGA_ctrl is
 
     signal v_enable: std_logic;
 
-    signal load_value: std_logic_vector(12 downto 0) := (others => '0');
+    signal load_value: std_logic_vector(12 downto 0);
 
     signal h_value: std_logic_vector(12 downto 0);
     signal v_value: std_logic_vector(12 downto 0);
@@ -97,6 +97,8 @@ architecture Behavioral of VGA_ctrl is
     signal blank_value: std_logic;
     signal frame_value: std_logic;
 begin
+    load_value <= (others => '0');
+
     h_counter: counter
         generic map(size => 13)
         port map(

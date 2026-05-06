@@ -31,7 +31,7 @@ entity axi4lite_wr_channel_if is
     s_axi_awvalid : in  std_logic;      -- Write address validation
     s_axi_awready : out std_logic;      -- Ready to receive a valid address
     -- Write Data channel
-    s_axi_wdata   : in  std_logic_vector(31 downto 0);  -- Data to be written
+    s_axi_wdata   : in  std_logic_vector(C_DATA_WIDTH-1 downto 0);  -- Data to be written
     s_axi_wstrb   : in  std_logic_vector(3 downto 0);  -- Write data byte enable
     s_axi_wvalid  : in  std_logic;      -- Write data validation
     s_axi_wready  : out std_logic;      -- Ready to receive data

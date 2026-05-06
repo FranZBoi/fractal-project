@@ -87,6 +87,8 @@ static int apply_zoom(int32_t *re_min, int32_t *re_max, int32_t *im_min, int32_t
     return 1;
 }
 
+
+
 int main(void) {
     int status = interrupt_init();
     if (status != XST_SUCCESS) {
@@ -99,7 +101,7 @@ int main(void) {
 
     status = timer_init(&timer, XPAR_XTMRCTR_0_BASEADDR, XPAR_XTMRCTR_0_CLOCK_FREQUENCY, 0);
     if (status != XST_SUCCESS) {
-        uart_printf("Timer setup failed: %d\n", status);
+        uart_printf("Timer setup failed: %d\r\n", status);
         return -1;
     }
 
@@ -118,7 +120,7 @@ int main(void) {
     uart_puts("\r\nMandelbrot\r\n");
 
     while (1) {
-        uart_printf("Render started\n");
+        uart_printf("Render started\r\n");
 
         mandelbrot_render(re_min, re_max, im_min, im_max, &render_abort);
         fractal_trace_print(&g_fractal_trace, &timer);

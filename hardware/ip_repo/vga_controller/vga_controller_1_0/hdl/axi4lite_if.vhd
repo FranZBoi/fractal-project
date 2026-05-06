@@ -35,7 +35,7 @@ entity axi4lite_if is
     s_axi_awaddr  : in  std_logic_vector(31 downto 0);
     s_axi_awvalid : in  std_logic;
     s_axi_awready : out std_logic;
-    s_axi_wdata   : in  std_logic_vector(31 downto 0);
+    s_axi_wdata   : in  std_logic_vector(C_DATA_WIDTH - 1 downto 0);
     s_axi_wstrb   : in  std_logic_vector(3 downto 0);
     s_axi_wvalid  : in  std_logic;
     s_axi_wready  : out std_logic;
@@ -46,7 +46,7 @@ entity axi4lite_if is
     s_axi_araddr  : in  std_logic_vector(31 downto 0);
     s_axi_arvalid : in  std_logic;
     s_axi_arready : out std_logic;
-    s_axi_rdata   : out std_logic_vector(31 downto 0);
+    s_axi_rdata   : out std_logic_vector(C_DATA_WIDTH - 1 downto 0);
     s_axi_rresp   : out std_logic_vector(1 downto 0);
     s_axi_rvalid  : out std_logic;
     s_axi_rready  : in  std_logic;
@@ -76,10 +76,10 @@ architecture arch of axi4lite_if is
     port (
       s_axi_aclk    : in  std_logic;
       s_axi_aresetn : in  std_logic;
-      s_axi_awaddr  : in  std_logic_vector(31 downto 0);
+      s_axi_awaddr  : in  std_logic_vector(C_ADDR_WIDTH-1 downto 0);
       s_axi_awvalid : in  std_logic;
       s_axi_awready : out std_logic;
-      s_axi_wdata   : in  std_logic_vector(31 downto 0);
+      s_axi_wdata   : in  std_logic_vector(C_DATA_WIDTH - 1 downto 0);
       s_axi_wstrb   : in  std_logic_vector(3 downto 0);
       s_axi_wvalid  : in  std_logic;
       s_axi_wready  : out std_logic;
@@ -97,7 +97,7 @@ architecture arch of axi4lite_if is
   signal wr_if_s_axi_awaddr  : std_logic_vector(31 downto 0);
   signal wr_if_s_axi_awvalid : std_logic;
   signal wr_if_s_axi_awready : std_logic;
-  signal wr_if_s_axi_wdata   : std_logic_vector(31 downto 0);
+  signal wr_if_s_axi_wdata   : std_logic_vector(C_DATA_WIDTH - 1 downto 0);
   signal wr_if_s_axi_wstrb   : std_logic_vector(3 downto 0);
   signal wr_if_s_axi_wvalid  : std_logic;
   signal wr_if_s_axi_wready  : std_logic;
@@ -120,10 +120,10 @@ architecture arch of axi4lite_if is
     port (
       s_axi_aclk    : in  std_logic;
       s_axi_aresetn : in  std_logic;
-      s_axi_araddr  : in  std_logic_vector(31 downto 0);
+      s_axi_araddr  : in  std_logic_vector(C_ADDR_WIDTH-1 downto 0);
       s_axi_arvalid : in  std_logic;
       s_axi_arready : out std_logic;
-      s_axi_rdata   : out std_logic_vector(31 downto 0);
+      s_axi_rdata   : out std_logic_vector(C_DATA_WIDTH - 1 downto 0);
       s_axi_rresp   : out std_logic_vector(1 downto 0);
       s_axi_rvalid  : out std_logic;
       s_axi_rready  : in  std_logic;
@@ -138,7 +138,7 @@ architecture arch of axi4lite_if is
   signal rd_if_s_axi_araddr  : std_logic_vector(31 downto 0);
   signal rd_if_s_axi_arvalid : std_logic;
   signal rd_if_s_axi_arready : std_logic;
-  signal rd_if_s_axi_rdata   : std_logic_vector(31 downto 0);
+  signal rd_if_s_axi_rdata   : std_logic_vector(C_DATA_WIDTH - 1 downto 0);
   signal rd_if_s_axi_rresp   : std_logic_vector(1 downto 0);
   signal rd_if_s_axi_rvalid  : std_logic;
   signal rd_if_s_axi_rready  : std_logic;

@@ -27,7 +27,7 @@ entity axi4lite_rd_channel_if is
     s_axi_araddr  : in  std_logic_vector(31 downto 0);  -- Read address
     s_axi_arvalid : in  std_logic;    -- Read address validation
     s_axi_arready : out std_logic;    -- Ready to receive a valid address
-    s_axi_rdata   : out std_logic_vector(31 downto 0);  -- Read data
+    s_axi_rdata   : out std_logic_vector(C_DATA_WIDTH-1 downto 0);  -- Read data
     s_axi_rresp   : out std_logic_vector(1 downto 0);  -- Read response status (not specified)
     s_axi_rvalid  : out std_logic;    -- Indicate that valid data can be read
     s_axi_rready  : in  std_logic;  -- Indicate that the master can accept a read data and response information

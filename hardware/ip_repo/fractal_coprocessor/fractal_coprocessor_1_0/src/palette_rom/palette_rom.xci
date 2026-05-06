@@ -2,9 +2,10 @@
   "schema": "xilinx.com:schema:json_instance:1.0",
   "ip_inst": {
     "xci_name": "palette_rom",
+    "cell_name": "fractal_regs_i/fractal_calc_i/color_palette_inst",
     "component_reference": "xilinx.com:ip:blk_mem_gen:8.4",
     "ip_revision": "9",
-    "gen_directory": "../../../../../../../../workspace-hepia-2026/fractal-project/hardware/fractalproject/fractalproject.tmp/fractal_coprocessor_v1_0_project/fractal_coprocessor_v1_0_project.gen/sources_1/ip/palette_rom",
+    "gen_directory": "../../../../../fractalproject/fractalproject.tmp/fractal_coprocessor_v1_0_project/fractal_coprocessor_v1_0_project.gen/sources_1/ip/palette_rom",
     "parameters": {
       "component_parameters": {
         "Component_Name": [ { "value": "palette_rom", "resolve_type": "user", "usage": "all" } ],
@@ -14,7 +15,7 @@
         "Use_AXI_ID": [ { "value": "false", "resolve_type": "user", "format": "bool", "enabled": false, "usage": "all" } ],
         "AXI_ID_Width": [ { "value": "4", "resolve_type": "user", "format": "long", "enabled": false, "usage": "all" } ],
         "Memory_Type": [ { "value": "Single_Port_RAM", "resolve_type": "user", "usage": "all" } ],
-        "PRIM_type_to_Implement": [ { "value": "BRAM", "resolve_type": "user", "enabled": false, "usage": "all" } ],
+        "PRIM_type_to_Implement": [ { "value": "BRAM", "resolve_type": "user", "usage": "all" } ],
         "Enable_32bit_Address": [ { "value": "false", "resolve_type": "user", "format": "bool", "usage": "all" } ],
         "ecctype": [ { "value": "No_ECC", "resolve_type": "user", "enabled": false, "usage": "all" } ],
         "ECC": [ { "value": "false", "resolve_type": "user", "format": "bool", "enabled": false, "usage": "all" } ],
@@ -174,7 +175,7 @@
         "IPCONTEXT": [ { "value": "IP_Flow" } ],
         "IPREVISION": [ { "value": "9" } ],
         "MANAGED": [ { "value": "TRUE" } ],
-        "OUTPUTDIR": [ { "value": "../../../../../../../../workspace-hepia-2026/fractal-project/hardware/fractalproject/fractalproject.tmp/fractal_coprocessor_v1_0_project/fractal_coprocessor_v1_0_project.gen/sources_1/ip/palette_rom" } ],
+        "OUTPUTDIR": [ { "value": "../../../../../fractalproject/fractalproject.tmp/fractal_coprocessor_v1_0_project/fractal_coprocessor_v1_0_project.gen/sources_1/ip/palette_rom" } ],
         "SELECTEDSIMMODEL": [ { "value": "" } ],
         "SHAREDDIR": [ { "value": "." } ],
         "SWVERSION": [ { "value": "2024.2" } ],

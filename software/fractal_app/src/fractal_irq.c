@@ -160,7 +160,6 @@ static void fractal_done_isr(void *callback) {
 
     t0 = timer_getTicks(g_fractal_irq.timer);
     uint32_t color = fractal_color(&slot->hw);
-    uart_printf("Color: %d\r\n", color);
     t1 = timer_getTicks(g_fractal_irq.timer);
 
     fractal_ack(&slot->hw);

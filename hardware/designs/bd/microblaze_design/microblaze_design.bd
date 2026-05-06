@@ -2077,14 +2077,14 @@
       },
       "vga_controller_0": {
         "vlnv": "xilinx.com:user:vga_controller:1.0",
-        "ip_revision": "14",
+        "ip_revision": "10",
         "xci_name": "microblaze_design_vga_controller_0_3",
         "xci_path": "ip\\microblaze_design_vga_controller_0_3\\microblaze_design_vga_controller_0_3.xci",
         "inst_hier_path": "vga_controller_0"
       },
       "fractal_coprocessor_0": {
         "vlnv": "xilinx.com:user:fractal_coprocessor:1.0",
-        "ip_revision": "11",
+        "ip_revision": "13",
         "xci_name": "microblaze_design_fractal_coprocessor_0_1",
         "xci_path": "ip\\microblaze_design_fractal_coprocessor_0_1\\microblaze_design_fractal_coprocessor_0_1.xci",
         "inst_hier_path": "fractal_coprocessor_0",
@@ -2120,7 +2120,7 @@
       },
       "fractal_coprocessor_1": {
         "vlnv": "xilinx.com:user:fractal_coprocessor:1.0",
-        "ip_revision": "11",
+        "ip_revision": "13",
         "xci_name": "microblaze_design_fractal_coprocessor_0_2",
         "xci_path": "ip\\microblaze_design_fractal_coprocessor_0_2\\microblaze_design_fractal_coprocessor_0_2.xci",
         "inst_hier_path": "fractal_coprocessor_1",
@@ -2132,7 +2132,7 @@
       },
       "fractal_coprocessor_2": {
         "vlnv": "xilinx.com:user:fractal_coprocessor:1.0",
-        "ip_revision": "11",
+        "ip_revision": "13",
         "xci_name": "microblaze_design_fractal_coprocessor_1_0",
         "xci_path": "ip\\microblaze_design_fractal_coprocessor_1_0\\microblaze_design_fractal_coprocessor_1_0.xci",
         "inst_hier_path": "fractal_coprocessor_2",
@@ -2144,7 +2144,7 @@
       },
       "fractal_coprocessor_3": {
         "vlnv": "xilinx.com:user:fractal_coprocessor:1.0",
-        "ip_revision": "11",
+        "ip_revision": "13",
         "xci_name": "microblaze_design_fractal_coprocessor_1_1",
         "xci_path": "ip\\microblaze_design_fractal_coprocessor_1_1\\microblaze_design_fractal_coprocessor_1_1.xci",
         "inst_hier_path": "fractal_coprocessor_3",
@@ -2156,7 +2156,7 @@
       },
       "fractal_coprocessor_4": {
         "vlnv": "xilinx.com:user:fractal_coprocessor:1.0",
-        "ip_revision": "11",
+        "ip_revision": "13",
         "xci_name": "microblaze_design_fractal_coprocessor_1_2",
         "xci_path": "ip\\microblaze_design_fractal_coprocessor_1_2\\microblaze_design_fractal_coprocessor_1_2.xci",
         "inst_hier_path": "fractal_coprocessor_4",
@@ -2168,7 +2168,7 @@
       },
       "fractal_coprocessor_5": {
         "vlnv": "xilinx.com:user:fractal_coprocessor:1.0",
-        "ip_revision": "11",
+        "ip_revision": "13",
         "xci_name": "microblaze_design_fractal_coprocessor_1_3",
         "xci_path": "ip\\microblaze_design_fractal_coprocessor_1_3\\microblaze_design_fractal_coprocessor_1_3.xci",
         "inst_hier_path": "fractal_coprocessor_5",
@@ -2180,7 +2180,7 @@
       },
       "fractal_coprocessor_6": {
         "vlnv": "xilinx.com:user:fractal_coprocessor:1.0",
-        "ip_revision": "11",
+        "ip_revision": "13",
         "xci_name": "microblaze_design_fractal_coprocessor_1_4",
         "xci_path": "ip\\microblaze_design_fractal_coprocessor_1_4\\microblaze_design_fractal_coprocessor_1_4.xci",
         "inst_hier_path": "fractal_coprocessor_6",
@@ -2192,7 +2192,7 @@
       },
       "fractal_coprocessor_7": {
         "vlnv": "xilinx.com:user:fractal_coprocessor:1.0",
-        "ip_revision": "11",
+        "ip_revision": "13",
         "xci_name": "microblaze_design_fractal_coprocessor_1_5",
         "xci_path": "ip\\microblaze_design_fractal_coprocessor_1_5\\microblaze_design_fractal_coprocessor_1_5.xci",
         "inst_hier_path": "fractal_coprocessor_7",
@@ -2204,7 +2204,7 @@
       },
       "fractal_coprocessor_8": {
         "vlnv": "xilinx.com:user:fractal_coprocessor:1.0",
-        "ip_revision": "11",
+        "ip_revision": "13",
         "xci_name": "microblaze_design_fractal_coprocessor_1_6",
         "xci_path": "ip\\microblaze_design_fractal_coprocessor_1_6\\microblaze_design_fractal_coprocessor_1_6.xci",
         "inst_hier_path": "fractal_coprocessor_8",
@@ -2216,7 +2216,7 @@
       },
       "fractal_coprocessor_9": {
         "vlnv": "xilinx.com:user:fractal_coprocessor:1.0",
-        "ip_revision": "11",
+        "ip_revision": "13",
         "xci_name": "microblaze_design_fractal_coprocessor_1_7",
         "xci_path": "ip\\microblaze_design_fractal_coprocessor_1_7\\microblaze_design_fractal_coprocessor_1_7.xci",
         "inst_hier_path": "fractal_coprocessor_9",

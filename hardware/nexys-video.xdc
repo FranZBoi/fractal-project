@@ -2,25 +2,6 @@
 set_property -dict { PACKAGE_PIN R4    IOSTANDARD LVCMOS33 } [get_ports sys_clock]; #IO_L13P_T2_MRCC_34 Sch=sysclk
 create_clock -add -name sys_clk_pin -period 10.00 -waveform {0 5} [get_ports sys_clock]
 
-#
-# Fix inter-instance timing
-#
-
-# Vivado assigns two names (clk_mcu_..._0 and clk_mcu_..._0_1) to the same physical BUFG output. It then analyzes
-# cross-instance paths as a clock-domain crossing with a 10ns budget instead of the correct 20ns.
-# These commands restore the correct 20ns budget in both directions.
-set_multicycle_path 2 -setup -from [get_clocks clk_mcu_microblaze_design_clk_wiz_1_0] -to [get_clocks clk_mcu_microblaze_design_clk_wiz_1_0_1]
-set_multicycle_path 1 -hold  -from [get_clocks clk_mcu_microblaze_design_clk_wiz_1_0] -to [get_clocks clk_mcu_microblaze_design_clk_wiz_1_0_1]
-set_multicycle_path 2 -setup -from [get_clocks clk_mcu_microblaze_design_clk_wiz_1_0_1] -to [get_clocks clk_mcu_microblaze_design_clk_wiz_1_0]
-set_multicycle_path 1 -hold  -from [get_clocks clk_mcu_microblaze_design_clk_wiz_1_0_1] -to [get_clocks clk_mcu_microblaze_design_clk_wiz_1_0]
-
-# fractal_calc performs 3 multiplications, additions, a comparison, and shifts in one VHDL
-# cycle. The critical path from a DSP48 output through the comparator and into result/state
-# registers spans 31 logic levels (~20.4ns), exceeding the 20ns budget by 0.74ns.
-# Allowing 3 cycles (30ns) gives Vivado enough margin.
-set_multicycle_path 3 -setup -from [get_cells -hierarchical -filter {NAME =~ */fractal_calc_i/* && REF_NAME =~ DSP48*}] -to [get_cells -hierarchical -filter {NAME =~ */fractal_calc_i/*}]
-set_multicycle_path 2 -hold  -from [get_cells -hierarchical -filter {NAME =~ */fractal_calc_i/* && REF_NAME =~ DSP48*}] -to [get_cells -hierarchical -filter {NAME =~ */fractal_calc_i/*}]
-
 # The duplicate clock names cause "No Common Primary Clock" warnings because Vivado cannot
 # find a shared root and treats the paths as asynchronous. Since each pair is physically the
 # same signal, declaring them physically_exclusive suppresses the warnings and prevents
