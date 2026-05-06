@@ -3,7 +3,8 @@
 #include "mandelbrot.h"
 #include "mb_interface.h"
 #include "xil_io.h"
-#include <xil_printf.h>
+#include "uart.h"
+#include "config.h"
 
 typedef struct {
     fractal_slot_t slots[FRACTAL_IRQ_MAX_COPROC];
@@ -30,7 +31,7 @@ static void irq_unlock(void) {
     microblaze_enable_interrupts();
 }
 
-static inline void trace_add(uint32_t *total, uint32_t *max, uint32_t dt) {
+void trace_add(uint32_t *total, uint32_t *max, uint32_t dt) {
     *total += dt;
     if (dt > *max) *max = dt;
 }
@@ -60,37 +61,37 @@ void fractal_trace_reset(fractal_trace_t *trace) {
 }
 
 static inline void print_m(const char *label, uint32_t ticks, timer_t *timer) {
-    xil_printf("%s: %d ticks / %dus\r\n", label, ticks, (uint32_t)timer_ticksToUs(timer, ticks));
+    uart_printf("%s: %d ticks / %dus\r\n", label, ticks, (uint32_t)timer_ticksToUs(timer, ticks));
 }
 
 static inline void print_am(const char *label, uint32_t total, uint32_t max, uint32_t count, timer_t *timer) {
-    xil_printf("%s: avg %d ticks / %dus  max %d ticks / %dus\r\n", label, total / count, (uint32_t)timer_ticksToUs(timer, total / count), max, (uint32_t)timer_ticksToUs(timer, max));
+    uart_printf("%s: avg %d ticks / %dus  max %d ticks / %dus\r\n", label, total / count, (uint32_t)timer_ticksToUs(timer, total / count), max, (uint32_t)timer_ticksToUs(timer, max));
 }
 
 static inline void print_part(const char *label, uint32_t part, uint32_t total, timer_t *timer) {
     uint32_t pct = (total > 0u) ? (uint32_t)((uint64_t)part * 100u / total) : 0u;
-    xil_printf("%s: %d%% / %dus\r\n", label, pct, (uint32_t)timer_ticksToUs(timer, part));
+    uart_printf("%s: %d%% / %dus\r\n", label, pct, (uint32_t)timer_ticksToUs(timer, part));
 }
 
 void fractal_trace_print(const fractal_trace_t *trace, timer_t *timer) {
-    xil_printf("\r\n=== Frame trace ===\r\n");
-    xil_printf("1us = %d ticks\r\n", (uint32_t)((uint64_t)timer->clock_hz / 1000000u));
+    uart_printf("\r\n=== Frame trace ===\r\n");
+    uart_printf("1us = %d ticks\r\n", (uint32_t)((uint64_t)timer->clock_hz / 1000000u));
     print_m("Frame total      ", trace->frame_ticks, timer);
     print_m("  Submit         ", trace->submit_ticks, timer);
     print_m("  Submit row max ", trace->submit_row_worst, timer);
     print_m("  Wait           ", trace->wait_ticks, timer);
 
-    xil_printf("\r\n--- Scheduler (%d calls, %d spins) ---\r\n", trace->sched_count, trace->sched_spin_count);
+    uart_printf("\r\n--- Scheduler (%d calls, %d spins) ---\r\n", trace->sched_count, trace->sched_spin_count);
     print_m ("  Total  ", trace->sched_total_ticks, timer);
     if (trace->sched_count > 0u)
         print_am("  Per call", trace->sched_total_ticks, trace->sched_max_ticks, trace->sched_count, timer);
 
     for (uint32_t i = 0; i < g_fractal_irq.num_slots; ++i) {
         const fractal_slot_trace_t *t = &g_fractal_irq.slots[i].trace;
-        xil_printf("\r\n--- Coproc %d (%d ISR) ---\r\n", i, t->isr_count);
+        uart_printf("\r\n--- Coproc %d (%d ISR) ---\r\n", i, t->isr_count);
 
         if (t->isr_count == 0u) {
-            xil_printf("  (no jobs)\r\n");
+            uart_printf("  (no jobs)\r\n");
             continue;
         }
 
@@ -100,7 +101,7 @@ void fractal_trace_print(const fractal_trace_t *trace, timer_t *timer) {
         print_am("  Color     ", t->color_total_ticks, t->color_max_ticks, t->isr_count, timer);
         print_am("  FB write  ", t->write_total_ticks, t->write_max_ticks, t->isr_count, timer);
 
-        xil_printf("  -- Proportions --\r\n");
+        uart_printf("  -- Proportions --\r\n");
         print_part("  Read+Ack  ", t->read_total_ticks, t->isr_total_ticks, timer);
         print_part("  Color     ", t->color_total_ticks, t->isr_total_ticks, timer);
         print_part("  FB write  ", t->write_total_ticks, t->isr_total_ticks, timer);
@@ -147,15 +148,23 @@ static void fractal_done_isr(void *callback) {
     fractal_slot_t *slot = (fractal_slot_t *)callback;
     uint32_t t0, t1, t2, t3, t4;
 
+#if USE_COLOR_CPU
     t0 = timer_getTicks(g_fractal_irq.timer);
-
     uint32_t value = fractal_result(&slot->hw);
     fractal_ack(&slot->hw);
     t1 = timer_getTicks(g_fractal_irq.timer);
 
     uint32_t color = mandelbrot_color((int)value, (int)slot->job.iter);
     t2 = timer_getTicks(g_fractal_irq.timer);
+#elif USE_COLOR_COPRO
 
+    t0 = timer_getTicks(g_fractal_irq.timer);
+    uint32_t color = fractal_color(&slot->hw);
+    t1 = timer_getTicks(g_fractal_irq.timer);
+
+    fractal_ack(&slot->hw);
+    t2 = timer_getTicks(g_fractal_irq.timer);
+#endif
     Xil_Out32(g_fractal_irq.vram_base + (slot->job.pixel_index << 2), color);
     t3 = timer_getTicks(g_fractal_irq.timer);
 
@@ -172,15 +181,25 @@ static void fractal_done_isr(void *callback) {
     t4 = timer_getTicks(g_fractal_irq.timer);
 
     fractal_slot_trace_t *tr = &slot->trace;
+#if USE_COLOR_CPU
     trace_add(&tr->read_total_ticks, &tr->read_max_ticks, timer_elapsedTicks(t0, t1));
     trace_add(&tr->color_total_ticks, &tr->color_max_ticks, timer_elapsedTicks(t1, t2));
     trace_add(&tr->write_total_ticks, &tr->write_max_ticks, timer_elapsedTicks(t2, t3));
+#elif USE_COLOR_COPRO
+    trace_add(&tr->read_total_ticks, &tr->read_max_ticks, timer_elapsedTicks(t1, t2));
+    trace_add(&tr->color_total_ticks, &tr->color_max_ticks, timer_elapsedTicks(t0, t1));
+    trace_add(&tr->write_total_ticks, &tr->write_max_ticks, timer_elapsedTicks(t2, t3));
+#endif
     trace_add(&tr->isr_total_ticks, &tr->isr_max_ticks, timer_elapsedTicks(t0, t4));
     tr->isr_count++;
 }
 
 int fractal_irq_init(const UINTPTR *bases, const uint16_t *irq_ids, uint32_t count, UINTPTR vram_base, timer_t *timer) {
+#if USE_CPU
+    g_fractal_irq.num_slots = 1;
+#else
     g_fractal_irq.num_slots = count;
+#endif
     g_fractal_irq.vram_base = vram_base;
     g_fractal_irq.timer = timer;
     fractal_irq_reset();
@@ -256,4 +275,11 @@ void fractal_irq_wait_all(void) {
 
 uint32_t fractal_irq_completed(void) {
     return g_fractal_irq.completed_jobs;
+}
+
+fractal_slot_t *fractal_irq_get_slot0(void) {
+    return &g_fractal_irq.slots[0];
+}
+UINTPTR fractal_irq_get_vram_base(void) {
+    return g_fractal_irq.vram_base;
 }

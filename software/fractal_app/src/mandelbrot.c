@@ -4,6 +4,7 @@
 #include "xil_io.h"
 #include "xstatus.h"
 #include <math.h>
+#include "config.h"
 
 /* =========================================================================
  * Internals
@@ -154,8 +155,31 @@ void mandelbrot_render(int32_t re_min, int32_t re_max, int32_t im_min, int32_t i
         int32_t cx = re_min;
         uint32_t pixel_index = (uint32_t)row * W;
 
-        for (int col = 0; col < W; ++col, cx += xstep, ++pixel_index) {
+for (int col = 0; col < W; ++col, cx += xstep, ++pixel_index) {
+#if USE_CPU
+            fractal_slot_t *slot = fractal_irq_get_slot0();
+            slot->job.iter = ITER_MAX;
+            slot->job.pixel_index = pixel_index;
+
+            uint32_t t0 = timer_getTicks(timer);
+            int value = mandelbrot_fractal(cx, cy, ITER_MAX);
+            uint32_t t1 = timer_getTicks(timer);
+
+            uint32_t color = mandelbrot_color(value, ITER_MAX);
+            uint32_t t2 = timer_getTicks(timer);
+
+            Xil_Out32(fractal_irq_get_vram_base() + (pixel_index << 2), color);
+            uint32_t t3 = timer_getTicks(timer);
+
+            fractal_slot_trace_t *tr = &slot->trace;
+            trace_add(&tr->read_total_ticks,   &tr->read_max_ticks,   timer_elapsedTicks(t0, t1));
+            trace_add(&tr->color_total_ticks,  &tr->color_max_ticks,  timer_elapsedTicks(t1, t2));
+            trace_add(&tr->write_total_ticks,  &tr->write_max_ticks,  timer_elapsedTicks(t2, t3));
+            trace_add(&tr->isr_total_ticks, &tr->isr_max_ticks, timer_elapsedTicks(t0, t3));
+            tr->isr_count++;
+#else
             fractal_irq_submit(cx, cy, ITER_MAX, pixel_index);
+#endif
         }
 
         uint32_t row_dt = timer_elapsedTicks(t_row_0, timer_getTicks(timer));

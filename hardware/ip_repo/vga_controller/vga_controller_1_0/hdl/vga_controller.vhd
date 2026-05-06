@@ -1,3 +1,24 @@
+----------------------------------------------------------------------------------
+--                                 _             _
+--                                | |_  ___ _ __(_)__ _
+--                                | ' \/ -_) '_ \ / _` |
+--                                |_||_\___| .__/_\__,_|
+--                                         |_|
+--
+----------------------------------------------------------------------------------
+--
+-- Company: HEPIA // HES-SO
+-- Authors: Tom Andrivet <tom.andrivet@hes-so.ch>
+--
+-- Module Name: vga_controller - arch
+-- Target Device: digilentinc.com:nexys_video:part0:1.2 xc7a200tsbg484-1
+-- Tool version: 2024.2
+-- Description: High level of the VGA framebuffer
+--
+-- Last update: 2026-05-03
+--
+---------------------------------------------------------------------------------
+
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -110,11 +131,11 @@ architecture arch_imp of vga_controller is
     end component;
 
     signal wr_valid : std_logic;
-    signal wr_addr  : std_logic_vector((AXI_INTERN_ADDR_WIDTH - 1) downto 0);
-    signal wr_data  : std_logic_vector((C_S00_AXI_DATA_WIDTH - 1) downto 0);
+    signal wr_addr : std_logic_vector((AXI_INTERN_ADDR_WIDTH - 1) downto 0);
+    signal wr_data : std_logic_vector((C_S00_AXI_DATA_WIDTH - 1) downto 0);
     signal rd_valid : std_logic;
-    signal rd_addr  : std_logic_vector((AXI_INTERN_ADDR_WIDTH - 1) downto 0);
-    signal rd_data  : std_logic_vector((C_S00_AXI_DATA_WIDTH - 1) downto 0);
+    signal rd_addr : std_logic_vector((AXI_INTERN_ADDR_WIDTH - 1) downto 0);
+    signal rd_data : std_logic_vector((C_S00_AXI_DATA_WIDTH - 1) downto 0);
 begin
     axi4lite_if_i : axi4lite_if
         generic map (

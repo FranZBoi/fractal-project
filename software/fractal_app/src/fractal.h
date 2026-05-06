@@ -16,6 +16,7 @@ typedef struct {
 #define FRACTAL_RESULT_OFFSET  0x0Cu
 #define FRACTAL_STATUS_OFFSET  0x10u
 #define FRACTAL_CMD_OFFSET     0x14u
+#define FRACTAL_COLOR_OFFSET   0x16u
 
 // STATUS bits
 #define FRACTAL_STATUS_BUSY        0x01u
@@ -44,6 +45,10 @@ static inline void fractal_start(fractal_t *f) {
 
 static inline uint32_t fractal_result(const fractal_t *f) {
     return Xil_In32(f->base + FRACTAL_RESULT_OFFSET);
+}
+
+static inline uint32_t fractal_color(const fractal_t *f) {
+    return Xil_In32(f->base + FRACTAL_COLOR_OFFSET);
 }
 
 static inline void fractal_ack(fractal_t *f) {

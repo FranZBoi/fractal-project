@@ -8,8 +8,7 @@ proc init_gui { IPINST } {
   ipgui::add_param $IPINST -name "C_S00_AXI_BASEADDR" -parent ${Page_0}
   ipgui::add_param $IPINST -name "C_S00_AXI_HIGHADDR" -parent ${Page_0}
   ipgui::add_param $IPINST -name "CALC_Q_FRAC" -parent ${Page_0}
-  ipgui::add_param $IPINST -name "CALC_EXTENDED_WIDTH" -parent ${Page_0}
-  ipgui::add_param $IPINST -name "AXI_INTERN_ADDR_WIDTH" -parent ${Page_0}
+  ipgui::add_param $IPINST -name "CALC_INTERNAL_Q_FRAC" -parent ${Page_0}
 
 
 }
@@ -23,12 +22,12 @@ proc validate_PARAM_VALUE.AXI_INTERN_ADDR_WIDTH { PARAM_VALUE.AXI_INTERN_ADDR_WI
 	return true
 }
 
-proc update_PARAM_VALUE.CALC_EXTENDED_WIDTH { PARAM_VALUE.CALC_EXTENDED_WIDTH } {
-	# Procedure called to update CALC_EXTENDED_WIDTH when any of the dependent parameters in the arguments change
+proc update_PARAM_VALUE.CALC_INTERNAL_Q_FRAC { PARAM_VALUE.CALC_INTERNAL_Q_FRAC } {
+	# Procedure called to update CALC_INTERNAL_Q_FRAC when any of the dependent parameters in the arguments change
 }
 
-proc validate_PARAM_VALUE.CALC_EXTENDED_WIDTH { PARAM_VALUE.CALC_EXTENDED_WIDTH } {
-	# Procedure called to validate CALC_EXTENDED_WIDTH
+proc validate_PARAM_VALUE.CALC_INTERNAL_Q_FRAC { PARAM_VALUE.CALC_INTERNAL_Q_FRAC } {
+	# Procedure called to validate CALC_INTERNAL_Q_FRAC
 	return true
 }
 
@@ -98,8 +97,8 @@ proc update_MODELPARAM_VALUE.CALC_Q_FRAC { MODELPARAM_VALUE.CALC_Q_FRAC PARAM_VA
 	set_property value [get_property value ${PARAM_VALUE.CALC_Q_FRAC}] ${MODELPARAM_VALUE.CALC_Q_FRAC}
 }
 
-proc update_MODELPARAM_VALUE.CALC_EXTENDED_WIDTH { MODELPARAM_VALUE.CALC_EXTENDED_WIDTH PARAM_VALUE.CALC_EXTENDED_WIDTH } {
+proc update_MODELPARAM_VALUE.CALC_INTERNAL_Q_FRAC { MODELPARAM_VALUE.CALC_INTERNAL_Q_FRAC PARAM_VALUE.CALC_INTERNAL_Q_FRAC } {
 	# Procedure called to set VHDL generic/Verilog parameter value(s) based on TCL parameter value
-	set_property value [get_property value ${PARAM_VALUE.CALC_EXTENDED_WIDTH}] ${MODELPARAM_VALUE.CALC_EXTENDED_WIDTH}
+	set_property value [get_property value ${PARAM_VALUE.CALC_INTERNAL_Q_FRAC}] ${MODELPARAM_VALUE.CALC_INTERNAL_Q_FRAC}
 }
 

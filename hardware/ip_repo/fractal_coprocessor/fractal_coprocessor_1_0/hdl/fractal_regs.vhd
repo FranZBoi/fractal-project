@@ -11,12 +11,12 @@
 -- Authors: Tom Andrivet <tom.andrivet@hes-so.ch>
 --          Francesco Corvaglia <francesc.corvagli@hes-so.ch>
 --
--- Module Name: vga_regs - arch
+-- Module Name: fractal_regs - arch
 -- Target Device: digilentinc.com:nexys_video:part0:1.2 xc7a200tsbg484-1
 -- Tool version: 2024.2
--- Description: vga_regs
+-- Description: fractal_regs
 --
--- Last update: 2026-02-26
+-- Last update: 2026-05-03
 --
 ---------------------------------------------------------------------------------
 
@@ -29,7 +29,7 @@ entity fractal_regs is
         C_DATA_WIDTH : integer := 32;
         C_ADDR_WIDTH : integer := 5;
         CALC_Q_FRAC: integer := 29;
-        CALC_EXTENDED_WIDTH: integer := 64
+        CALC_INTERNAL_Q_FRAC: integer := 40
     );
     port (
         clk_i: in std_logic;
@@ -52,24 +52,24 @@ architecture Behavioral of fractal_regs is
     component fractal_calc is
         generic (
             Q_FRAC: integer := 29; -- Q2.29
-            DATA_WIDTH: integer := 32;
-            EXTENDED_WIDTH: integer := 64
+            INTERNAL_Q_FRAC: integer := 40;
+            DATA_WIDTH: integer := 32
         );
         port (
-            clk_i   : in  std_logic;
-            resetn  : in  std_logic;
-            x_i     : in  std_logic_vector(DATA_WIDTH-1 downto 0);
-            y_i     : in  std_logic_vector(DATA_WIDTH-1 downto 0);
-            iter_i  : in  std_logic_vector(DATA_WIDTH-1 downto 0);
-            start_i : in  std_logic;
-            done_o  : out std_logic;
-            result  : out std_logic_vector(DATA_WIDTH-1 downto 0);
-            color  : out std_logic_vector(DATA_WIDTH-1 downto 0)
+            clk_i : in std_logic;
+            resetn : in std_logic;
+            x_i : in std_logic_vector(DATA_WIDTH-1 downto 0);
+            y_i : in std_logic_vector(DATA_WIDTH-1 downto 0);
+            iter_i : in std_logic_vector(DATA_WIDTH-1 downto 0);
+            start_i : in std_logic;
+            done_o : out std_logic;
+            result : out std_logic_vector(DATA_WIDTH-1 downto 0);
+            color : out std_logic_vector(DATA_WIDTH-1 downto 0)
         );
     end component;
 
-    constant REG_X_ADDR    : integer := 0;
-    constant REG_Y_ADDR    : integer := 4;
+    constant REG_X_ADDR : integer := 0;
+    constant REG_Y_ADDR : integer := 4;
     constant REG_ITER_ADDR : integer := 8;
     constant REG_RESULT_ADDR : integer := 12;
     constant REG_STATUS_ADDR : integer := 16;
@@ -185,8 +185,8 @@ begin
     fractal_calc_i: fractal_calc
         generic map(
             Q_FRAC => CALC_Q_FRAC,
-            DATA_WIDTH => C_DATA_WIDTH,
-            EXTENDED_WIDTH => CALC_EXTENDED_WIDTH
+            INTERNAL_Q_FRAC => CALC_INTERNAL_Q_FRAC,
+            DATA_WIDTH => C_DATA_WIDTH
         )
         port map(
             clk_i => clk_i,

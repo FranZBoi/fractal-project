@@ -1,3 +1,25 @@
+----------------------------------------------------------------------------------
+--                                 _             _
+--                                | |_  ___ _ __(_)__ _
+--                                | ' \/ -_) '_ \ / _` |
+--                                |_||_\___| .__/_\__,_|
+--                                         |_|
+--
+----------------------------------------------------------------------------------
+--
+-- Company: HEPIA // HES-SO
+-- Authors: Tom Andrivet <tom.andrivet@hes-so.ch>
+--          Francesco Corvaglia <francesc.corvagli@hes-so.ch>
+--
+-- Module Name: fractal_coprocessor - arch
+-- Target Device: digilentinc.com:nexys_video:part0:1.2 xc7a200tsbg484-1
+-- Tool version: 2024.2
+-- Description: high level of the fractal coprocessor
+--
+-- Last update: 2026-05-03
+--
+---------------------------------------------------------------------------------
+
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -7,7 +29,7 @@ entity fractal_coprocessor is
 		-- Users to add parameters here
 		AXI_INTERN_ADDR_WIDTH: integer := 5;
         CALC_Q_FRAC: integer := 29;
-        CALC_EXTENDED_WIDTH: integer := 64;
+        CALC_INTERNAL_Q_FRAC: integer := 40;
 		-- User parameters ends
 		-- Do not modify the parameters beyond this line
 
@@ -92,7 +114,7 @@ architecture arch_imp of fractal_coprocessor is
             C_DATA_WIDTH : integer := 32;
             C_ADDR_WIDTH : integer := 5;
             CALC_Q_FRAC: integer := 29;
-            CALC_EXTENDED_WIDTH: integer := 64
+            CALC_INTERNAL_Q_FRAC: integer := 40
         );
         port (
             clk_i: in std_logic;
@@ -111,11 +133,11 @@ architecture arch_imp of fractal_coprocessor is
     end component;
 
     signal wr_valid : std_logic;
-    signal wr_addr  : std_logic_vector((AXI_INTERN_ADDR_WIDTH - 1) downto 0);
-    signal wr_data  : std_logic_vector((C_S00_AXI_DATA_WIDTH - 1) downto 0);
+    signal wr_addr : std_logic_vector((AXI_INTERN_ADDR_WIDTH - 1) downto 0);
+    signal wr_data : std_logic_vector((C_S00_AXI_DATA_WIDTH - 1) downto 0);
     signal rd_valid : std_logic;
-    signal rd_addr  : std_logic_vector((AXI_INTERN_ADDR_WIDTH - 1) downto 0);
-    signal rd_data  : std_logic_vector((C_S00_AXI_DATA_WIDTH - 1) downto 0);
+    signal rd_addr : std_logic_vector((AXI_INTERN_ADDR_WIDTH - 1) downto 0);
+    signal rd_data : std_logic_vector((C_S00_AXI_DATA_WIDTH - 1) downto 0);
 begin
     axi4lite_if_i : axi4lite_if
         generic map (
@@ -155,7 +177,7 @@ begin
             C_DATA_WIDTH => C_S00_AXI_DATA_WIDTH,
             C_ADDR_WIDTH => AXI_INTERN_ADDR_WIDTH,
             CALC_Q_FRAC => CALC_Q_FRAC,
-            CALC_EXTENDED_WIDTH => CALC_EXTENDED_WIDTH
+            CALC_INTERNAL_Q_FRAC => CALC_INTERNAL_Q_FRAC
         )
         port map(
             clk_i => s00_axi_aclk,

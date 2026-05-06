@@ -65,10 +65,14 @@ typedef struct {
 
 int fractal_irq_init(const UINTPTR *bases, const uint16_t *irq_ids, uint32_t count, UINTPTR vram_base, timer_t *timer);
 
+void trace_add(uint32_t *total, uint32_t *max, uint32_t dt);
+
 void fractal_irq_reset(void);
 int fractal_irq_submit(int32_t x, int32_t y, uint32_t iter, uint32_t pixel_index);
 void fractal_irq_wait_all(void);
 uint32_t fractal_irq_completed(void);
+fractal_slot_t *fractal_irq_get_slot0(void);
+UINTPTR fractal_irq_get_vram_base(void);
 
 void fractal_trace_reset(fractal_trace_t *trace);
 void fractal_trace_print(const fractal_trace_t *trace, timer_t *timer);

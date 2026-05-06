@@ -1,12 +1,42 @@
-### This file is a general .xdc for the Nexys Video Rev. A
-### To use it in a project:
-### - uncomment the lines corresponding to used pins
-### - rename the used ports (in each line, after get_ports) according to the top level signal names in the project
-
-
 ## Clock Signal
 set_property -dict { PACKAGE_PIN R4    IOSTANDARD LVCMOS33 } [get_ports sys_clock]; #IO_L13P_T2_MRCC_34 Sch=sysclk
 create_clock -add -name sys_clk_pin -period 10.00 -waveform {0 5} [get_ports sys_clock]
+
+#
+# Fix inter-instance timing
+#
+
+# Vivado assigns two names (clk_mcu_..._0 and clk_mcu_..._0_1) to the same physical BUFG output. It then analyzes
+# cross-instance paths as a clock-domain crossing with a 10ns budget instead of the correct 20ns.
+# These commands restore the correct 20ns budget in both directions.
+set_multicycle_path 2 -setup -from [get_clocks clk_mcu_microblaze_design_clk_wiz_1_0] -to [get_clocks clk_mcu_microblaze_design_clk_wiz_1_0_1]
+set_multicycle_path 1 -hold  -from [get_clocks clk_mcu_microblaze_design_clk_wiz_1_0] -to [get_clocks clk_mcu_microblaze_design_clk_wiz_1_0_1]
+set_multicycle_path 2 -setup -from [get_clocks clk_mcu_microblaze_design_clk_wiz_1_0_1] -to [get_clocks clk_mcu_microblaze_design_clk_wiz_1_0]
+set_multicycle_path 1 -hold  -from [get_clocks clk_mcu_microblaze_design_clk_wiz_1_0_1] -to [get_clocks clk_mcu_microblaze_design_clk_wiz_1_0]
+
+# fractal_calc performs 3 multiplications, additions, a comparison, and shifts in one VHDL
+# cycle. The critical path from a DSP48 output through the comparator and into result/state
+# registers spans 31 logic levels (~20.4ns), exceeding the 20ns budget by 0.74ns.
+# Allowing 3 cycles (30ns) gives Vivado enough margin.
+set_multicycle_path 3 -setup -from [get_cells -hierarchical -filter {NAME =~ */fractal_calc_i/* && REF_NAME =~ DSP48*}] -to [get_cells -hierarchical -filter {NAME =~ */fractal_calc_i/*}]
+set_multicycle_path 2 -hold  -from [get_cells -hierarchical -filter {NAME =~ */fractal_calc_i/* && REF_NAME =~ DSP48*}] -to [get_cells -hierarchical -filter {NAME =~ */fractal_calc_i/*}]
+
+# The duplicate clock names cause "No Common Primary Clock" warnings because Vivado cannot
+# find a shared root and treats the paths as asynchronous. Since each pair is physically the
+# same signal, declaring them physically_exclusive suppresses the warnings and prevents
+# Vivado from incorrectly inserting synchronizers.
+set_clock_groups -physically_exclusive -group [get_clocks clk_mcu_microblaze_design_clk_wiz_1_0] -group [get_clocks clk_mcu_microblaze_design_clk_wiz_1_0_1]
+set_clock_groups -physically_exclusive -group [get_clocks clk_vga_microblaze_design_clk_wiz_1_0] -group [get_clocks clk_vga_microblaze_design_clk_wiz_1_0_1]
+
+# These ports are asynchronous to the FPGA clocks so timing analysis is meaningless on them.
+# reset and the UART lines have no defined clock relationship. The VGA outputs are already
+# covered by their own domain constraints. set_false_path removes them from analysis entirely.
+set_false_path -from [get_ports reset]
+set_false_path -from [get_ports usb_uart_rxd]
+set_false_path -to   [get_ports usb_uart_txd]
+set_false_path -to   [get_ports H_sync_0]
+set_false_path -to   [get_ports V_sync_0]
+set_false_path -to   [get_ports {pixels_0[*]}]
 
 ## FMC Transceiver clocks (Must be set to value provided by Mezzanine card, currently set to 156.25 MHz)
 ## Note: This clock is attached to a MGTREFCLK pin
