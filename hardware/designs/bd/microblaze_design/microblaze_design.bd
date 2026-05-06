@@ -2077,7 +2077,7 @@
       },
       "vga_controller_0": {
         "vlnv": "xilinx.com:user:vga_controller:1.0",
-        "ip_revision": "15",
+        "ip_revision": "14",
         "xci_name": "microblaze_design_vga_controller_0_3",
         "xci_path": "ip\\microblaze_design_vga_controller_0_3\\microblaze_design_vga_controller_0_3.xci",
         "inst_hier_path": "vga_controller_0"
