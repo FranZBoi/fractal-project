@@ -1,0 +1,102 @@
+Mandelbrot complet:
+
+
+=== Frame trace ===
+1us = 100 ticks
+Frame total      : 2896151621 ticks / 28961516us
+  Submit         : 2896151457 ticks / 28961514us
+  Submit row max : 17141457 ticks / 171414us
+  Wait           : 97 ticks / 0us
+
+--- Scheduler (307200 calls, 13204908 spins) ---
+  Total  : 2785339260 ticks / 27853392us
+  Per call: avg 9066 ticks / 90us  max 160575 ticks / 1605us
+
+--- Coproc 0 (307200 ISR) ---
+  ISR total : 248649678 ticks / 2486496us
+  ISR max   : 1156 ticks / 11us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 327 ticks / 3us  max 459 ticks / 4us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 21% / 543744us
+  Color     : 40% / 1007605us
+  FB write  : 13% / 337920us
+  Other     : 24% / 597227us
+
+Preset 1:
+
+
+=== Frame trace ===
+1us = 100 ticks
+Frame total      : 1079947814 ticks / 10799478us
+  Submit         : 1079947650 ticks / 10799476us
+  Submit row max : 31217270 ticks / 312172us
+  Wait           : 97 ticks / 0us
+
+--- Scheduler (307200 calls, 2511179 spins) ---
+  Total  : 597983188 ticks / 5979831us
+  Per call: avg 1946 ticks / 19us  max 161455 ticks / 1614us
+
+--- Coproc 0 (307200 ISR) ---
+  ISR total : 250758236 ticks / 2507582us
+  ISR max   : 1156 ticks / 11us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 383 ticks / 3us  max 459 ticks / 4us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 21% / 543744us
+  Color     : 47% / 1179545us
+  FB write  : 13% / 337920us
+  Other     : 17% / 446372us
+
+Preset 2:
+
+
+=== Frame trace ===
+1us = 100 ticks
+Frame total      : 701424843 ticks / 7014248us
+  Submit         : 701423010 ticks / 7014230us
+  Submit row max : 1643739 ticks / 16437us
+  Wait           : 1766 ticks / 17us
+
+--- Scheduler (307200 calls, 142654 spins) ---
+  Total  : 411133966 ticks / 4111339us
+  Per call: avg 1338 ticks / 13us  max 11615 ticks / 116us
+
+--- Coproc 0 (307200 ISR) ---
+  ISR total : 320646686 ticks / 3206466us
+  ISR max   : 1132 ticks / 11us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 404 ticks / 4us  max 435 ticks / 4us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 16% / 543744us
+  Color     : 38% / 1243927us
+  FB write  : 10% / 337920us
+  Other     : 33% / 1080875us
+
+Preset 3:
+
+=== Frame trace ===
+1us = 100 ticks
+Frame total      : 3853103667 ticks / 38531036us
+  Submit         : 3846272442 ticks / 38462724us
+  Submit row max : 16450838 ticks / 164508us
+  Wait           : 6831158 ticks / 68311us
+
+--- Scheduler (307200 calls, 18637414 spins) ---
+  Total  : 3584458517 ticks / 35844585us
+  Per call: avg 11668 ticks / 116us  max 161039 ticks / 1610us
+
+--- Coproc 0 (307200 ISR) ---
+  ISR total : 300157072 ticks / 3001570us
+  ISR max   : 1156 ticks / 11us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 352 ticks / 3us  max 459 ticks / 4us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 18% / 543744us
+  Color     : 36% / 1081773us
+  FB write  : 11% / 337920us
+  Other     : 34% / 1038133us

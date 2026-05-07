@@ -1,0 +1,851 @@
+========================================
+Profiling Mandelbrot avec 10 coprocesseur(s)
+Preset 9 applique
+========================================
+Render started
+
+=== Frame trace ===
+Coprocesseurs actifs: 10
+1us = 100 ticks
+Frame total      : 1878957618 ticks / 18789576us
+  Submit         : 1878164346 ticks / 18781643us
+  Submit row max : 3914344 ticks / 39143us
+  Wait           : 793205 ticks / 7932us
+
+--- Scheduler (307200 calls, 2456379 spins) ---
+  Total  : 1812622553 ticks / 18126225us
+  Per call: avg 5900 ticks / 59us  max 53900 ticks / 539us
+
+--- Coproc 0 (30720 ISR) ---
+  ISR total : 24637149 ticks / 246371us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 54374us
+  Color     : 13% / 32256us
+  FB write  : 13% / 33792us
+  Other     : 51% / 125949us
+
+--- Coproc 1 (30720 ISR) ---
+  ISR total : 24637149 ticks / 246371us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 54374us
+  Color     : 13% / 32256us
+  FB write  : 13% / 33792us
+  Other     : 51% / 125949us
+
+--- Coproc 2 (30720 ISR) ---
+  ISR total : 24637149 ticks / 246371us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 54374us
+  Color     : 13% / 32256us
+  FB write  : 13% / 33792us
+  Other     : 51% / 125949us
+
+--- Coproc 3 (30720 ISR) ---
+  ISR total : 24637149 ticks / 246371us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 54374us
+  Color     : 13% / 32256us
+  FB write  : 13% / 33792us
+  Other     : 51% / 125949us
+
+--- Coproc 4 (30720 ISR) ---
+  ISR total : 24637149 ticks / 246371us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 54374us
+  Color     : 13% / 32256us
+  FB write  : 13% / 33792us
+  Other     : 51% / 125949us
+
+--- Coproc 5 (30720 ISR) ---
+  ISR total : 24637149 ticks / 246371us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 54374us
+  Color     : 13% / 32256us
+  FB write  : 13% / 33792us
+  Other     : 51% / 125949us
+
+--- Coproc 6 (30720 ISR) ---
+  ISR total : 24637149 ticks / 246371us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 54374us
+  Color     : 13% / 32256us
+  FB write  : 13% / 33792us
+  Other     : 51% / 125949us
+
+--- Coproc 7 (30720 ISR) ---
+  ISR total : 24637149 ticks / 246371us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 54374us
+  Color     : 13% / 32256us
+  FB write  : 13% / 33792us
+  Other     : 51% / 125949us
+
+--- Coproc 8 (30720 ISR) ---
+  ISR total : 24637149 ticks / 246371us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 54374us
+  Color     : 13% / 32256us
+  FB write  : 13% / 33792us
+  Other     : 51% / 125949us
+
+--- Coproc 9 (30720 ISR) ---
+  ISR total : 24637149 ticks / 246371us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 54374us
+  Color     : 13% / 32256us
+  FB write  : 13% / 33792us
+  Other     : 51% / 125949us
+Profiling OK
+
+========================================
+Profiling Mandelbrot avec 9 coprocesseur(s)
+Preset 9 applique
+========================================
+Render started
+
+=== Frame trace ===
+Coprocesseurs actifs: 9
+1us = 100 ticks
+Frame total      : 2092327547 ticks / 20923275us
+  Submit         : 2091420402 ticks / 20914204us
+  Submit row max : 4405676 ticks / 44056us
+  Wait           : 907078 ticks / 9070us
+
+--- Scheduler (307200 calls, 3155418 spins) ---
+  Total  : 2025550444 ticks / 20255504us
+  Per call: avg 6593 ticks / 65us  max 54873 ticks / 548us
+
+--- Coproc 0 (34134 ISR) ---
+  ISR total : 27375177 ticks / 273751us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 60417us
+  Color     : 13% / 35840us
+  FB write  : 13% / 37547us
+  Other     : 51% / 139946us
+
+--- Coproc 1 (34134 ISR) ---
+  ISR total : 27375177 ticks / 273751us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 60417us
+  Color     : 13% / 35840us
+  FB write  : 13% / 37547us
+  Other     : 51% / 139946us
+
+--- Coproc 2 (34134 ISR) ---
+  ISR total : 27375177 ticks / 273751us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 60417us
+  Color     : 13% / 35840us
+  FB write  : 13% / 37547us
+  Other     : 51% / 139946us
+
+--- Coproc 3 (34133 ISR) ---
+  ISR total : 27374375 ticks / 273743us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 60415us
+  Color     : 13% / 35839us
+  FB write  : 13% / 37546us
+  Other     : 51% / 139942us
+
+--- Coproc 4 (34133 ISR) ---
+  ISR total : 27374375 ticks / 273743us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 60415us
+  Color     : 13% / 35839us
+  FB write  : 13% / 37546us
+  Other     : 51% / 139942us
+
+--- Coproc 5 (34133 ISR) ---
+  ISR total : 27374375 ticks / 273743us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 60415us
+  Color     : 13% / 35839us
+  FB write  : 13% / 37546us
+  Other     : 51% / 139942us
+
+--- Coproc 6 (34133 ISR) ---
+  ISR total : 27374375 ticks / 273743us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 60415us
+  Color     : 13% / 35839us
+  FB write  : 13% / 37546us
+  Other     : 51% / 139942us
+
+--- Coproc 7 (34133 ISR) ---
+  ISR total : 27374375 ticks / 273743us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 60415us
+  Color     : 13% / 35839us
+  FB write  : 13% / 37546us
+  Other     : 51% / 139942us
+
+--- Coproc 8 (34133 ISR) ---
+  ISR total : 27374375 ticks / 273743us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 60415us
+  Color     : 13% / 35839us
+  FB write  : 13% / 37546us
+  Other     : 51% / 139942us
+Profiling OK
+
+========================================
+Profiling Mandelbrot avec 8 coprocesseur(s)
+Preset 9 applique
+========================================
+Render started
+
+=== Frame trace ===
+Coprocesseurs actifs: 8
+1us = 100 ticks
+Frame total      : 2349380812 ticks / 23493808us
+  Submit         : 2348353631 ticks / 23483536us
+  Submit row max : 4904888 ticks / 49048us
+  Wait           : 1027114 ticks / 10271us
+
+--- Scheduler (307200 calls, 4077465 spins) ---
+  Total  : 2282557687 ticks / 22825576us
+  Per call: avg 7430 ticks / 74us  max 56273 ticks / 562us
+
+--- Coproc 0 (38400 ISR) ---
+  ISR total : 30796509 ticks / 307965us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 67968us
+  Color     : 13% / 40320us
+  FB write  : 13% / 42240us
+  Other     : 51% / 157437us
+
+--- Coproc 1 (38400 ISR) ---
+  ISR total : 30796509 ticks / 307965us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 67968us
+  Color     : 13% / 40320us
+  FB write  : 13% / 42240us
+  Other     : 51% / 157437us
+
+--- Coproc 2 (38400 ISR) ---
+  ISR total : 30796509 ticks / 307965us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 67968us
+  Color     : 13% / 40320us
+  FB write  : 13% / 42240us
+  Other     : 51% / 157437us
+
+--- Coproc 3 (38400 ISR) ---
+  ISR total : 30796509 ticks / 307965us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 67968us
+  Color     : 13% / 40320us
+  FB write  : 13% / 42240us
+  Other     : 51% / 157437us
+
+--- Coproc 4 (38400 ISR) ---
+  ISR total : 30796509 ticks / 307965us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 67968us
+  Color     : 13% / 40320us
+  FB write  : 13% / 42240us
+  Other     : 51% / 157437us
+
+--- Coproc 5 (38400 ISR) ---
+  ISR total : 30796509 ticks / 307965us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 67968us
+  Color     : 13% / 40320us
+  FB write  : 13% / 42240us
+  Other     : 51% / 157437us
+
+--- Coproc 6 (38400 ISR) ---
+  ISR total : 30796509 ticks / 307965us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 67968us
+  Color     : 13% / 40320us
+  FB write  : 13% / 42240us
+  Other     : 51% / 157437us
+
+--- Coproc 7 (38400 ISR) ---
+  ISR total : 30796509 ticks / 307965us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 67968us
+  Color     : 13% / 40320us
+  FB write  : 13% / 42240us
+  Other     : 51% / 157437us
+Profiling OK
+
+========================================
+Profiling Mandelbrot avec 7 coprocesseur(s)
+Preset 9 applique
+========================================
+Render started
+
+=== Frame trace ===
+Coprocesseurs actifs: 7
+1us = 100 ticks
+Frame total      : 2691827042 ticks / 26918270us
+  Submit         : 2690671121 ticks / 26906711us
+  Submit row max : 5640561 ticks / 56405us
+  Wait           : 1155854 ticks / 11558us
+
+--- Scheduler (307200 calls, 5394418 spins) ---
+  Total  : 2621298651 ticks / 26212986us
+  Per call: avg 8532 ticks / 85us  max 57044 ticks / 570us
+
+--- Coproc 0 (43886 ISR) ---
+  ISR total : 35196281 ticks / 351962us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 77678us
+  Color     : 13% / 46080us
+  FB write  : 13% / 48274us
+  Other     : 51% / 179929us
+
+--- Coproc 1 (43886 ISR) ---
+  ISR total : 35196281 ticks / 351962us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 77678us
+  Color     : 13% / 46080us
+  FB write  : 13% / 48274us
+  Other     : 51% / 179929us
+
+--- Coproc 2 (43886 ISR) ---
+  ISR total : 35196281 ticks / 351962us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 77678us
+  Color     : 13% / 46080us
+  FB write  : 13% / 48274us
+  Other     : 51% / 179929us
+
+--- Coproc 3 (43886 ISR) ---
+  ISR total : 35196281 ticks / 351962us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 77678us
+  Color     : 13% / 46080us
+  FB write  : 13% / 48274us
+  Other     : 51% / 179929us
+
+--- Coproc 4 (43886 ISR) ---
+  ISR total : 35196281 ticks / 351962us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 77678us
+  Color     : 13% / 46080us
+  FB write  : 13% / 48274us
+  Other     : 51% / 179929us
+
+--- Coproc 5 (43885 ISR) ---
+  ISR total : 35195479 ticks / 351954us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 77676us
+  Color     : 13% / 46079us
+  FB write  : 13% / 48273us
+  Other     : 51% / 179925us
+
+--- Coproc 6 (43885 ISR) ---
+  ISR total : 35195479 ticks / 351954us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 77676us
+  Color     : 13% / 46079us
+  FB write  : 13% / 48273us
+  Other     : 51% / 179925us
+Profiling OK
+
+========================================
+Profiling Mandelbrot avec 6 coprocesseur(s)
+Preset 9 applique
+========================================
+Render started
+
+=== Frame trace ===
+Coprocesseurs actifs: 6
+1us = 100 ticks
+Frame total      : 3134106234 ticks / 31341062us
+  Submit         : 3132765735 ticks / 31327657us
+  Submit row max : 6548367 ticks / 65483us
+  Wait           : 1340432 ticks / 13404us
+
+--- Scheduler (307200 calls, 7266576 spins) ---
+  Total  : 3067223952 ticks / 30672239us
+  Per call: avg 9984 ticks / 99us  max 57766 ticks / 577us
+
+--- Coproc 0 (51200 ISR) ---
+  ISR total : 41062109 ticks / 410621us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 90624us
+  Color     : 13% / 53760us
+  FB write  : 13% / 56320us
+  Other     : 51% / 209917us
+
+--- Coproc 1 (51200 ISR) ---
+  ISR total : 41062109 ticks / 410621us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 90624us
+  Color     : 13% / 53760us
+  FB write  : 13% / 56320us
+  Other     : 51% / 209917us
+
+--- Coproc 2 (51200 ISR) ---
+  ISR total : 41062109 ticks / 410621us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 90624us
+  Color     : 13% / 53760us
+  FB write  : 13% / 56320us
+  Other     : 51% / 209917us
+
+--- Coproc 3 (51200 ISR) ---
+  ISR total : 41062109 ticks / 410621us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 90624us
+  Color     : 13% / 53760us
+  FB write  : 13% / 56320us
+  Other     : 51% / 209917us
+
+--- Coproc 4 (51200 ISR) ---
+  ISR total : 41062109 ticks / 410621us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 90624us
+  Color     : 13% / 53760us
+  FB write  : 13% / 56320us
+  Other     : 51% / 209917us
+
+--- Coproc 5 (51200 ISR) ---
+  ISR total : 41062109 ticks / 410621us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 90624us
+  Color     : 13% / 53760us
+  FB write  : 13% / 56320us
+  Other     : 51% / 209917us
+Profiling OK
+
+========================================
+Profiling Mandelbrot avec 5 coprocesseur(s)
+Preset 9 applique
+========================================
+Render started
+
+=== Frame trace ===
+Coprocesseurs actifs: 5
+1us = 100 ticks
+Frame total      : 3754257234 ticks / 37542572us
+  Submit         : 3752671548 ticks / 37526715us
+  Submit row max : 7821237 ticks / 78212us
+  Wait           : 1585619 ticks / 15856us
+
+--- Scheduler (307200 calls, 10132595 spins) ---
+  Total  : 3687129770 ticks / 36871297us
+  Per call: avg 12002 ticks / 120us  max 58440 ticks / 584us
+
+--- Coproc 0 (61440 ISR) ---
+  ISR total : 49274589 ticks / 492745us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 108748us
+  Color     : 13% / 64512us
+  FB write  : 13% / 67584us
+  Other     : 51% / 251901us
+
+--- Coproc 1 (61440 ISR) ---
+  ISR total : 49274589 ticks / 492745us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 108748us
+  Color     : 13% / 64512us
+  FB write  : 13% / 67584us
+  Other     : 51% / 251901us
+
+--- Coproc 2 (61440 ISR) ---
+  ISR total : 49274589 ticks / 492745us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 108748us
+  Color     : 13% / 64512us
+  FB write  : 13% / 67584us
+  Other     : 51% / 251901us
+
+--- Coproc 3 (61440 ISR) ---
+  ISR total : 49274589 ticks / 492745us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 108748us
+  Color     : 13% / 64512us
+  FB write  : 13% / 67584us
+  Other     : 51% / 251901us
+
+--- Coproc 4 (61440 ISR) ---
+  ISR total : 49274589 ticks / 492745us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 177 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 105 ticks / 1us  max 105 ticks / 1us
+  FB write  : avg 110 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 108748us
+  Color     : 13% / 64512us
+  FB write  : 13% / 67584us
+  Other     : 51% / 251901us
+Profiling OK
+
+========================================
+Profiling Mandelbrot avec 4 coprocesseur(s)
+Preset 9 applique
+========================================
+Render started
+
+=== Frame trace ===
+Coprocesseurs actifs: 4
+1us = 100 ticks
+Frame total      : 4293297719 ticks / 42932977us
+  Submit         : 4293297652 ticks / 42932976us
+  Submit row max : 9784471 ticks / 97844us
+  Wait           : 0 ticks / 0us
+
+--- Scheduler (307200 calls, 14892064 spins) ---
+  Total  : 4233356933 ticks / 42333569us
+  Per call: avg 13780 ticks / 137us  max 59204 ticks / 592us
+
+--- Coproc 0 (76800 ISR) ---
+  ISR total : 56304410 ticks / 563044us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 161 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 95 ticks / 0us  max 105 ticks / 1us
+  FB write  : avg 100 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 124262us
+  Color     : 13% / 73715us
+  FB write  : 13% / 77225us
+  Other     : 51% / 287840us
+
+--- Coproc 1 (76800 ISR) ---
+  ISR total : 56304410 ticks / 563044us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 161 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 95 ticks / 0us  max 105 ticks / 1us
+  FB write  : avg 100 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 124262us
+  Color     : 13% / 73715us
+  FB write  : 13% / 77225us
+  Other     : 51% / 287840us
+
+--- Coproc 2 (76800 ISR) ---
+  ISR total : 56303608 ticks / 563036us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 161 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 95 ticks / 0us  max 105 ticks / 1us
+  FB write  : avg 100 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 124261us
+  Color     : 13% / 73714us
+  FB write  : 13% / 77224us
+  Other     : 51% / 287836us
+
+--- Coproc 3 (76800 ISR) ---
+  ISR total : 56303608 ticks / 563036us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 161 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 95 ticks / 0us  max 105 ticks / 1us
+  FB write  : avg 100 ticks / 1us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 124261us
+  Color     : 13% / 73714us
+  FB write  : 13% / 77224us
+  Other     : 51% / 287836us
+Profiling OK
+
+========================================
+Profiling Mandelbrot avec 3 coprocesseur(s)
+Preset 9 applique
+========================================
+Render started
+
+=== Frame trace ===
+Coprocesseurs actifs: 3
+1us = 100 ticks
+Frame total      : 4293297738 ticks / 42932977us
+  Submit         : 4293297671 ticks / 42932976us
+  Submit row max : 13074319 ticks / 130743us
+  Wait           : 0 ticks / 0us
+
+--- Scheduler (307200 calls, 23592287 spins) ---
+  Total  : 4248234206 ticks / 42482342us
+  Per call: avg 13828 ticks / 138us  max 59685 ticks / 596us
+
+--- Coproc 0 (102400 ISR) ---
+  ISR total : 56347718 ticks / 563477us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 121 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 72 ticks / 0us  max 105 ticks / 1us
+  FB write  : avg 75 ticks / 0us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 124358us
+  Color     : 13% / 73771us
+  FB write  : 13% / 77284us
+  Other     : 51% / 288061us
+
+--- Coproc 1 (102400 ISR) ---
+  ISR total : 56347718 ticks / 563477us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 121 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 72 ticks / 0us  max 105 ticks / 1us
+  FB write  : avg 75 ticks / 0us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 124358us
+  Color     : 13% / 73771us
+  FB write  : 13% / 77284us
+  Other     : 51% / 288061us
+
+--- Coproc 2 (102400 ISR) ---
+  ISR total : 56346916 ticks / 563469us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 121 ticks / 1us  max 177 ticks / 1us
+  Color     : avg 72 ticks / 0us  max 105 ticks / 1us
+  FB write  : avg 75 ticks / 0us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 124356us
+  Color     : 13% / 73770us
+  FB write  : 13% / 77283us
+  Other     : 51% / 288057us
+Profiling OK
+
+========================================
+Profiling Mandelbrot avec 2 coprocesseur(s)
+Preset 9 applique
+========================================
+Render started
+
+=== Frame trace ===
+Coprocesseurs actifs: 2
+1us = 100 ticks
+Frame total      : 4293297711 ticks / 42932977us
+  Submit         : 4293297644 ticks / 42932976us
+  Submit row max : 19559259 ticks / 195592us
+  Wait           : 0 ticks / 0us
+
+--- Scheduler (307200 calls, 42835472 spins) ---
+  Total  : 4263298198 ticks / 42632981us
+  Per call: avg 13877 ticks / 138us  max 60399 ticks / 603us
+
+--- Coproc 0 (153600 ISR) ---
+  ISR total : 56332480 ticks / 563324us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 80 ticks / 0us  max 177 ticks / 1us
+  Color     : avg 48 ticks / 0us  max 105 ticks / 1us
+  FB write  : avg 50 ticks / 0us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 124324us
+  Color     : 13% / 73752us
+  FB write  : 13% / 77264us
+  Other     : 51% / 287984us
+
+--- Coproc 1 (153600 ISR) ---
+  ISR total : 56332480 ticks / 563324us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 80 ticks / 0us  max 177 ticks / 1us
+  Color     : avg 48 ticks / 0us  max 105 ticks / 1us
+  FB write  : avg 50 ticks / 0us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 124324us
+  Color     : 13% / 73752us
+  FB write  : 13% / 77264us
+  Other     : 51% / 287984us
+Profiling OK
+
+========================================
+Profiling Mandelbrot avec 1 coprocesseur(s)
+Preset 9 applique
+========================================
+Render started
+
+=== Frame trace ===
+Coprocesseurs actifs: 1
+1us = 100 ticks
+Frame total      : 4293297684 ticks / 42932976us
+  Submit         : 4293297617 ticks / 42932976us
+  Submit row max : 39096082 ticks / 390960us
+  Wait           : 0 ticks / 0us
+
+--- Scheduler (307200 calls, 106245254 spins) ---
+  Total  : 4278275514 ticks / 42782755us
+  Per call: avg 13926 ticks / 139us  max 60875 ticks / 608us
+
+--- Coproc 0 (307200 ISR) ---
+  ISR total : 56364560 ticks / 563645us
+  ISR max   : 802 ticks / 8us
+  Read+Ack  : avg 40 ticks / 0us  max 177 ticks / 1us
+  Color     : avg 24 ticks / 0us  max 105 ticks / 1us
+  FB write  : avg 25 ticks / 0us  max 110 ticks / 1us
+  -- Proportions --
+  Read+Ack  : 22% / 124395us
+  Color     : 13% / 73794us
+  FB write  : 13% / 77308us
+  Other     : 51% / 288148us
+Profiling OK
+
+Profiling complet termine

@@ -3,11 +3,7 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap
 import math
 
-# ==========================================
-# 1. CALCUL DE LA FRACTALE (Moteur Numpy corrigé)
-# ==========================================
 def calc_mandelbrot_grid(width=800, height=600, max_iter=100):
-    # Coordonnées pour un plan global de Mandelbrot
     x_min, x_max = -2.5, 1.0
     y_min, y_max = -1.2, 1.2
     
@@ -17,32 +13,24 @@ def calc_mandelbrot_grid(width=800, height=600, max_iter=100):
     C = X + 1j * Y
     Z = np.zeros_like(C)
     
-    # Matrice qui stockera le nombre d'itérations
     div_time = np.full(C.shape, max_iter, dtype=int)
     
-    # Masque des points qui ne se sont pas encore échappés
     mask = np.full(C.shape, True, dtype=bool)
     
     for i in range(max_iter):
         Z[mask] = Z[mask]**2 + C[mask]
         
-        # Trouver les points qui viennent juste de diverger
         diverged = np.abs(Z[mask]) > 2
         
-        # Créer un masque global pour mettre à jour l'image finale
         diverged_global = np.zeros(C.shape, dtype=bool)
         diverged_global[mask] = diverged
         
         div_time[diverged_global] = i
         
-        # On désactive les points qui ont divergé pour accélérer le calcul
         mask[diverged_global] = False
         
     return div_time
 
-# ==========================================
-# 2. GÉNÉRATEURS DE PALETTES (RGB 0-255)
-# ==========================================
 def palette_smooth(i, max_iter):
     if i == max_iter: return (0, 0, 0)
     freq = 0.1
@@ -82,11 +70,7 @@ def palette_zebra(i, max_iter):
     val = 255 if (i % 10) < 5 else 0
     return (val, val, val)
 
-# ==========================================
-# 3. AFFICHAGE DES 5 PALETTES SIMULTANÉMENT
-# ==========================================
 def create_cmap(generator, max_iter):
-    # Transformation des couleurs 0-255 vers un format matplotlib (0.0-1.0)
     colors = [generator(i, max_iter) for i in range(max_iter + 1)]
     colors_float = [(r/255.0, g/255.0, b/255.0) for r, g, b in colors]
     return ListedColormap(colors_float)
@@ -116,7 +100,6 @@ for idx, (name, generator) in enumerate(palettes.items()):
     ax.set_title(name, fontsize=14)
     ax.axis('off')
 
-# Cacher le dernier graphique vide
 axes[-1].axis('off')
 
 plt.tight_layout()

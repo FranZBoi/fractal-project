@@ -260,39 +260,44 @@ Phases mesurées :
 
 === Temps de frame complet
 
-#figure(image("01_temps_frame_complete.png"), caption: [Temps d'affichage d'une frame complète])
+#figure(image("/mesures/graphs/01_temps_frame_complete.png"), caption: [Temps d'affichage d'une frame complète])
 
 Le passage de 1 à 10 coprocesseurs réduit le temps de frame d'un facteur 4 environ, quelle que soit le preset. Avec 10 coprocesseurs, les quatre preset se situent entre 5.6s et 8.3s, contre 6.0s à 38.5s avec un seul coprocesseur. Le Preset 3 est le plus pénalisant avec 1 coprocesseur (37.66s en couleur copro, 38.53s en couleur CPU), car il concentre un grand nombre d'itérations par pixel ; le gain apporté par les 10 coprocesseurs y est donc le plus important.
 
 === Répartition des coûts instrumentés
 
-#figure(image("02_parties_sur_frame_complete_pct.png"), caption: [Coûts instrumentés par rapport à une frame complète])
+#figure(image("/mesures/graphs/02_parties_sur_frame_complete_pct.png"), caption: [Coûts instrumentés par rapport à une frame complète])
 
 Le scheduler prend le plus de temps de frame dans toutes les configurations. Il représente entre 30% (Preset 1, 10 copro) et 95% (Mandelbrot, 1 copro) du temps total. Ce coût correspond à pousser le job dans la queue, multiplié par les 307'200 pixels. Avec 10 coprocesseurs, la part du scheduler baisse sensiblement car les slots se libèrent plus vite, ce qui réduit le spin-wait. Les coûts ISR (Read+Ack, Color, FB write) deviennent alors proportionnellement plus visibles, notamment pour les presets avec un faible nombre d'itérations.
 
 === Proportions internes du temps ISR
 
-#figure(image("03_proportions_isr_100pct.png"), caption: [Proportions internes du temps ISR coprocesseur])
+#figure(image("/mesures/graphs/03_proportions_isr_100pct.png"), caption: [Proportions internes du temps ISR coprocesseur])
 
 En mode couleur CPU, la partie couleur est d'environ 35-50% du temps ISR (calcul `mandelbrot_color()` sur le MicroBlaze), tandis qu'en mode couleur coprocesseur elle se réduit à une simple lecture de registre ($approx$20-25%). La phase Read+Ack est stable autour de 20-25% dans tous les cas. La phase framebuffer write reste petite ($approx$5-15%). La fraction Other (overhead d'entrée/sortie d'ISR, mise à jour des compteurs, démarrage du job suivant) représente entre 15% et 50% selon le preset. Elle est proportionnellement plus grande pour les presets à forte charge itérative (Preset 3) où le temps absolu de l'ISR est plus court relativement au reste.
 
 === Répartition des jobs entre les 10 coprocesseurs
 
-#figure(image("04_distribution_pixels_10_copro.png"), caption: [Répartition des pixels/jobs entre les 10 coprocesseurs])
+#figure(image("/mesures/graphs/04_distribution_pixels_10_copro.png"), caption: [Répartition des pixels/jobs entre les 10 coprocesseurs])
 
 La distribution est très déséquilibrée. Le coprocesseur 0 traite à lui seul entre 45% et 87% des pixels selon le preset. Ce déséquilibre montre la loi d'Amdahl. Le temps que le prochain pixel soit envoyé au prochain coprocesseur, le premier coprocesseur a déjà terminé. Pour les presets plus lourds (Preset 2, Preset 3), les temps de calcul sont plus longs, les autres coprocesseurs reçoivent davantage de jobs.
 
 === Surcoût de la coloration CPU
 
-#figure(image("05_surcout_couleur_cpu_pct.png"), caption: [Surcoût de la coloration CPU vs coprocesseur])
+#figure(image("/mesures/graphs/05_surcout_couleur_cpu_pct.png"), caption: [Surcoût de la coloration CPU vs coprocesseur])
 
 Le calcul de la couleur par le CPU coûte entre 2.3% et 17.4% du temps de la frame selon le preset et le nombre de coprocesseurs. Le surcoût est plus élevé avec 10 coprocesseurs qu'avec 1 coprocesseur pour les preset légers (Preset 1, Preset 2).
 
 === Speedup et loi d'Amdahl
 
-#figure(image("06_amdhal.png"), caption: [Speedup en fonction du nombre de coprocesseurs])
+#figure(image("/mesures/graphs/06_amdhal.png"), caption: [Speedup en fonction du nombre de coprocesseurs])
 
 Le speedup mesuré sur le preset Mandelbrot plafonne autour de 4x pour 10 coprocesseurs. Ce plafonnement s'explique par la loi d'Amdahl : la partie non parallélisable (le scheduler principalement) borne le gain maximal. La courbe couleur coprocesseur est légèrement supérieure à la courbe couleur CPU, ce qui confirme que déplacer le calcul de la couleur en materiel libère du temps CPU dans chaque ISR et améliore le débit. Au-delà de 7-8 coprocesseurs, la pente s'aplatit, indiquant que le scheduler devient le goulot d'étranglement du système.
+
+
+#figure(image("/mesures/graphs/07_amdhal-tout-noir.png"), caption: [Speedup en fonction du nombre de coprocesseurs, avec que des pixels a 10'000 itérations])
+
+Sur le preset "tout noir" (Preset 9), les courbes de couleur coprocesseur et couleur CPU sont quasiment pareil, ce qui montre que le calcul de la couleur n'a presque aucun impact lorsque tous les pixels atteignent 10'000 itérations. Le speedup reste proche de 1 jusqu'à 4 coprocesseurs, puis augmente seulement jusqu'à environ 2.3x avec 10 coprocesseurs.
 
 == Précision Q2.29 vs Q2.40
 
@@ -301,6 +306,10 @@ En calcul interne Q2.29 pur, chaque multiplication tronque à 29 bits. L'erreur 
 Avec Q2.40 interne (48 bits), l'erreur par itération est $2^(-40) approx 9 times 10^(-13)$. L'erreur cumulée pour 10'000 itérations est $approx 10^(-8)$, en dessous du LSB Q2.29 en entrée ($2^(-29) approx 1.9 times 10^(-9)$). Aucun artefact n'est visible aux niveaux de zoom atteignables avec des coordonnées Q2.29.
 
 Le surcoût est l'utilisation de registres 48 bits et de multiplicateurs 48x48->96 bits au lieu de 32x32->64 bits.
+
+Le comparatif des erreurs avant/après est disponible:
+- `mesures/tb_fractal_coproc_result_old.txt`
+- `mesures/tb_fractal_coproc_result_new.txt`
 
 // ─────────────────────────────────────────────────────────────────────────────
 = Testbenches

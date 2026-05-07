@@ -1,3 +1,25 @@
+----------------------------------------------------------------------------------
+--                                 _             _
+--                                | |_  ___ _ __(_)__ _
+--                                | ' \/ -_) '_ \ / _` |
+--                                |_||_\___| .__/_\__,_|
+--                                         |_|
+--
+----------------------------------------------------------------------------------
+--
+-- Company: HEPIA // HES-SO
+-- Authors: Tom Andrivet <tom.andrivet@hes-so.ch>
+--          Francesco Corvaglia <francesc.corvagli@hes-so.ch>
+--
+-- Module Name: fractal_calc - arch
+-- Target Device: digilentinc.com:nexys_video:part0:1.2 xc7a200tsbg484-1
+-- Tool version: 2024.2
+-- Description: Calculation of the mandelbrot fractal
+--
+-- Last update: 2026-05-03
+--
+---------------------------------------------------------------------------------
+
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;

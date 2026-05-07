@@ -1,0 +1,3 @@
+Mandelbrot entier:
+
+Plus de 15min
