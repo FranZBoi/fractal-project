@@ -1,0 +1,5 @@
+# Fichiers générés par Vivado : repliés dans les diffs et exclus des statistiques de langages
+hardware/designs/bd/**/ip/** linguist-generated
+hardware/ip_repo/**/src/palette_rom/** linguist-generated
+hardware/ip_repo/**/xgui/** linguist-generated
+hardware/ip_repo/**/component.xml linguist-generated
